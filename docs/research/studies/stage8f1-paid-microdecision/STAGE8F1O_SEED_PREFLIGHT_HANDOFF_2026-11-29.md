@@ -217,3 +217,30 @@ disjointes de F1O.
 Three-arm-64, Water-divergence-24, le développement Stage 2.1 80/81
 et la sélection amont P3 ne sont pas couverts par cette passe.
 Aucun essai n'a été ouvert ou rejoué.
+
+### Three-arm-64, Water-divergence-24 et développement 80/81
+
+Les manifestes de [Three-arm-64](https://github.com/josselin-orta-lab/individual-zero/commit/aaff20234b8a4f9d11595d6eb852371d0ce00f97)
+et [Water-divergence-24](https://github.com/josselin-orta-lab/individual-zero/commit/181940e18d8aaea84dfded2927dab302b2f7185b)
+correspondent aux SHA-256 publiés et aux fichiers `MANIFEST.sha256`.
+La lecture des 240 originaux (192 et 48) a confirmé les deux empreintes
+de chaque fichier, les identités enregistrées et les graines vie
+imbriquées. Les 64 triplets de bras et 24 paires réutilisent chacun
+le même triplet monde/génome/vie prévu pour leur unité. Les 264
+entiers d'allocation sont distincts et dans les trois domaines B1.
+Aucun ne recoupe les 64 graines F1O ni les 576 valeurs archivées
+de B1, Content-48, Next-decision-24 et Realstate-fork-24. Les valeurs
+monde et génome sont celles des identités enregistrées, pas des
+états RNG reconstitués.
+
+Pour [Stage 2.1 développement 80/81](https://github.com/josselin-orta-lab/individual-zero/tree/1921badf32e5ecafa08980011bf197dfb3d6ade0/src/i3/docs/studies/stage2-replay-gate-development-80-81/evidence),
+l'empreinte du manifeste concorde avec `MANIFEST.sha256` et
+`SOURCE_LOCK.json`. Dans les 36 originaux, les empreintes gzip/JSON,
+l'identité et la graine vie imbriquée ont été contrôlées. Les 12
+blocs utilisent 12 graines vie entre 7 540 000 et 7 542 011,
+et deux graines génome (911, 912), toutes hors F1O. Les valeurs 80
+et 81 sont des indices, pas des graines monde attestées par ce contrôle.
+
+Ces trois campagnes complètent les lacunes nommées au paragraphe
+précédent. La sélection P3 reste séparée et l'inventaire historique
+n'est pas exhaustif. Aucun essai n'a été rejoué.
