@@ -112,3 +112,26 @@ contiennent 60 288 occurrences des six champs d'allocation ci-dessus.
 Elles sont toutes supérieures ou égales à 2^60 et ne recoupent aucune
 des 64 graines F1O. Ce résultat porte sur les plans, pas sur toutes
 les graines dérivées pendant les exécutions. Aucun essai relancé.
+
+### Allocations Stage 6-light, Stage 7 et Stage 8-E2
+
+Les trois plans Stage 6-light (`14186020639`, `14184165710`,
+`14183577073`) et les trois plans Stage 7 (`14213827437`,
+`14207923490`, `14207768835`) contiennent chacun 4 320 occurrences
+des six champs de l'allocateur GSR. Toutes sont des entiers d'au moins
+2^60, sans recoupement avec les 64 graines F1O.
+
+Les plans Stage 8-E2 (`14535268998`, `14535124704`, `14585091703`)
+ont été recoupés avec leurs fichiers d'empreintes. Pour chacune de leurs
+trois racines, les coordonnées du
+[code gelé](https://github.com/josselin-orta-lab/individual-zero/blob/03faff4b9c194a5288b92e394f6a75cbe62cd095/src/i3/lab/stage8e2_preexposure_schedule.py#L39)
+ont servi à recalculer, avec HMAC-SHA256 et la bibliothèque Python
+standard, 1 152 graines monde, 64 512 graines de naissance, 1 536
+fondateurs, 6 144 mutations et 3 072 sélections. Les 76 416 entiers
+par racine sont tous distincts et hors de la réserve F1O. Les graines
+monde G2 embarquées et les empreintes d'allocations fondateurs,
+mutations, sélections et permutations concordent. Les permutations
+hexadécimales sont vérifiées séparément des graines entières.
+Ce sont des vérifications de plan, pas des traces d'exécution :
+aucun monde n'a été instancié et les graines intermédiaires ou
+historiques non citées ne sont pas couvertes.

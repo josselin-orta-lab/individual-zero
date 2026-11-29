@@ -1,11 +1,26 @@
 # I3 active surface
 
-## Stage8-F1K | preexposition T60 du cout net de F1J contre P1.3 (21 novembre 2026)
+## Stage8-F1O · vérification avant exposition (29 novembre 2026)
 
-**TRANSPORT SCIENTIFIQUE EN PR #1504, AUCUNE GRAINE K EXPOSEE.** La [mise en oeuvre DEV_ONLY #1503](https://github.com/josselin-orta-lab/individual-zero/pull/1503) est fusionnee ; le [transport reserve + cold T60 #1504](https://github.com/josselin-orta-lab/individual-zero/pull/1504) et son [runbook](../../../docs/research/studies/stage8f1-paid-microdecision/STAGE8F1K_ONE_SHOT_TRANSPORT_RUNBOOK_2026-11-21.md) doivent encore terminer la repetition complete 16 DEV_R avant fusion. L'execution scientifique ne sera disponible que par `workflow_dispatch` manuel et seulement apres un **PASS DEV_R exact-tree** : une reference GitHub de consommation est creee atomiquement AVANT toute vie reservee, puis les 64 gzip de sources/3 bras et un audit froid Python 3.12 sont archives ; erreur post-reservation = `CLOSED_NO_RETRY`, aucun reset. Ce verrou s'applique au workflow et a la reference tant qu'elle existe : **pas** de conservation externe ou de protection absolue contre un administrateur. F1I reste `INCONCLUSIVE_COST_GATE`, F1J parite locale 16/16 ; Stage2 `NOT_ISSUED/HOLD_NO_VERDICT`.
+[Suivi F1O #1531](https://github.com/josselin-orta-lab/individual-zero/issues/1531)
+et [audit des graines](../../../docs/research/studies/stage8f1-paid-microdecision/STAGE8F1O_SEED_PREFLIGHT_HANDOFF_2026-11-29.md).
+La calibration est une hypothèse, pas un résultat ni un effet causal moteur.
+Les répétitions DEV sont terminées ([PR #1533](https://github.com/josselin-orta-lab/individual-zero/pull/1533)).
+Les 48 racines scientifiques F1O restent non exposées. Aucun tir n'est autorisé ;
+la vérification des allocations historiques et la préparation du transport
+restent distinctes. Stage 2 demeure `NOT_ISSUED/HOLD_NO_VERDICT`.
 
-**AUCUNE EXPOSITION F1K, AUCUN RESULTAT**. La [grille F1K](../../../docs/research/studies/stage8f1-paid-microdecision/STAGE8F1K_HELDOUT_POLICY_VALUE_GRID_2026-11-21.json) et le [protocole preexposition](../../../docs/research/studies/stage8f1-paid-microdecision/STAGE8F1K_HELDOUT_POLICY_VALUE_PREEXPOSURE_2026-11-21.md) ont ete fusionnes sous `212d656f71ed5f4011c069575f9235b5b11d30fd`, **avant tout nouveau `World.step`**. Seize graines K01..K16 et quatre ecologies nouvelles sont bloquees : source personnelle P1.3 reellement payee T1..T4, bifurcation T5 entre P1.3, son sham et `F1JFixedRoundMind`, continuation autonome T60 avec couts cognitifs reels et corporels, sans compensation. Verdicts, cout-minimum et stop-rules fixes preexposition. **Prochain verrou :** nouveau producteur independant, empreintes de la grille ET du protocole verifiees au moment du run, tests DEV sur d'autres graines puis CI native et audit froid dedies ; **ne pas exposer la reserve F1K** dans les tests de conception. F1I `INCONCLUSIVE_COST_GATE`, F1J parite locale 16/16, reference P1.3 et Stage2 `NOT_ISSUED/HOLD_NO_VERDICT` demeurent inchanges.
+## Stage8-F1K · tir T60 terminé, aucune relance (22 novembre 2026)
 
+Le [tir scientifique unique](https://github.com/josselin-orta-lab/individual-zero/actions/runs/45005079265)
+a consommé les 16 racines K01..K16. Verdict froid définitif :
+`INCONCLUSIVE_NO_REAL_SURCHARGE`. La porte de surcoût n'a été franchie
+que sur une origine ; les résultats descriptifs ne prouvent pas une
+supériorité adaptative. Les [originaux et le rapport froid](https://github.com/josselin-orta-lab/individual-zero/releases/tag/i3-stage8f1k-t60-heldout-once)
+sont archivés. Statut opérationnel : `CLOSED_NO_RETRY`.
+La [grille F1K](../../../docs/research/studies/stage8f1-paid-microdecision/STAGE8F1K_HELDOUT_POLICY_VALUE_GRID_2026-11-21.json)
+et le [protocole daté](../../../docs/research/studies/stage8f1-paid-microdecision/STAGE8F1K_HELDOUT_POLICY_VALUE_PREEXPOSURE_2026-11-21.md)
+restent inchangés.
 
 ## Stage8-F1J · 16/16 parité réelle du calcul financé dans une politique de compétition à tours substantiels fixes (21 novembre 2026)
 
