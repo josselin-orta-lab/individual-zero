@@ -91,3 +91,24 @@ leurs graines preregistrées : deux flux par origine, avant le premier
 tick. Ce résultat corrobore les graines des exécutions scientifiques K–N.
 Il ne couvre pas leurs répétitions DEV, ni les autres chemins de l'i3,
 et n'ouvre aucun droit de relance ou d'exposition F1O.
+
+### Répétitions DEV et plans techniques
+
+Sept ZIP DEV contrôlés contre leurs SHA-256 GitHub Actions :
+K (`14712128778`, 2 origines), K DEV_R (`14726422818`, 16),
+L (`14764068333`, 8), M (`14829934319`, 8), M Replica 2
+(`14830493618`, 8), N A (`15109811555`, 8) et N B
+(`15109746393`, 8). Les 116 états RNG enregistrés avant le premier
+tick concordent avec les 58 graines allouées. Pour K DEV_R et N, les
+empreintes des sources en gzip et JSON concordent aussi avec leurs
+manifestes ou index. Les 58 graines couvrent les sept allocations, pas
+tous les reruns techniques. Les rapports froids K `14711758321` et
+`14727250977` ont également été vérifiés contre leurs SHA GitHub.
+Les quatre artefacts K expirent le 5 décembre 2026.
+
+Les six plans techniques A/B/C (`14267251560`, `14266058295`,
+`14318135726`, `14317726997`, `14435195718`, `14435160421`)
+contiennent 60 288 occurrences des six champs d'allocation ci-dessus.
+Elles sont toutes supérieures ou égales à 2^60 et ne recoupent aucune
+des 64 graines F1O. Ce résultat porte sur les plans, pas sur toutes
+les graines dérivées pendant les exécutions. Aucun essai relancé.
