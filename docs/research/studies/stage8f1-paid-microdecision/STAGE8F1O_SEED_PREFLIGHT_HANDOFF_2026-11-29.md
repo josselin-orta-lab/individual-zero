@@ -273,3 +273,32 @@ mutation de P3. Leur SHA-256 de fichier correspond à l'épingle
 de P4a, séparément de l'empreinte logique du résultat P3.
 Cela vérifie le lien P3 → P4a, pas l'intégralité de l'historique.
 Aucun moteur scientifique, monde ou génome n'a été exécuté ou régénéré.
+
+### Panneaux de développement Stage 1, indices 50 à 65
+
+Les huit plans archivés 50/51 à 64/65 comptent 324 cas, mais les
+archives ne contiennent que 182 originaux et 179 lignes réduites.
+Les plans utilisent 96 graines vie (7 430 000 à 7 502 011), six
+graines génome (901–906) et 16 graines monde (2050–2065).
+Les six premières graines monde proviennent de la partition P2
+`2000 + index`; les dix suivantes figurent aussi dans les plans.
+Les 118 valeurs entières sont distinctes et hors F1O.
+
+Les 179 lignes réduites corroborent 57 graines vie via
+`energy.life_seed`, l'identité et le nom du fichier d'origine.
+Parmi elles, les 83 entrées des panneaux 50/51, 52/53 et 54/55
+ont aussi été comparées directement à leurs originaux, avec
+concordance des SHA-256 compressés et décompressés. Les 96 autres
+restent des corroborations par les lignes réduites, pas des
+vérifications indépendantes de chaque gzip.
+
+Les trois gzip sans ligne réduite ont été contrôlés directement :
+52/53 `life-11` (7 440 011), 58/59 `life-02` (7 470 000) et
+64/65 `life-35` (7 502 000). Leurs identités et graines de vie
+concordent avec le plan; les trois graines figuraient déjà dans
+d'autres bras appariés. Au total, 86 originaux ont été relus.
+Le [second reçu de transport 58/59](https://github.com/josselin-orta-lab/individual-zero/blob/evidence/i3-stage1-candidate-h-58-59-f60af40c0fcd/src/i3/docs/studies/stage1-candidate-h-development-58-59/evidence/TRANSPORT.json)
+indique `worlds_may_have_opened=false` et n'ajoute aucune allocation
+observée. Ces résultats sont séparés du panneau 66/67; ni les cas
+prévus mais non archivés, ni les cas non réduits ne sont réintégrés.
+Aucun essai n'a été rejoué.
