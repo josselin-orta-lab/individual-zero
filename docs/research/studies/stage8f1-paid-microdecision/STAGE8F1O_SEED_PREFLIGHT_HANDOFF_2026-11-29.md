@@ -302,3 +302,33 @@ indique `worlds_may_have_opened=false` et n'ajoute aucune allocation
 observée. Ces résultats sont séparés du panneau 66/67; ni les cas
 prévus mais non archivés, ni les cas non réduits ne sont réintégrés.
 Aucun essai n'a été rejoué.
+
+### Panneaux Stage 1 44–49 et limite de conservation pour 68/69
+
+Les plans Stage 1 44/45, 46/47 et 48/49 comptent respectivement
+24, 24 et 36 cas. Les 44 valeurs entières distinctes ne recoupent
+pas F1O : 36 graines vie (7 400 000 à 7 422 011), deux graines
+génome (901 et 902) et six graines monde dérivées du catalogue
+P2 (2044 à 2049). Les archives exactes
+[44/45](https://github.com/josselin-orta-lab/individual-zero/commit/5edfac8c216d73554f69e6de2ab74e37ead90844),
+[46/47](https://github.com/josselin-orta-lab/individual-zero/commit/5f244f33e540e1832a6442cd21f5028fae6bc8bb)
+et [48/49](https://github.com/josselin-orta-lab/individual-zero/commit/89a36a9186bb9ff89769598baba021f7c79af62a)
+conservent 24, 24 et 2 originaux. Les 50 gzip ont été contrôlés :
+SHA-256 compressé et décompressé, identité, graine vie enregistrée
+et nom du monde concordent avec la ligne réduite et le plan.
+Cela représente 25 graines vie observées. Pour 48/49, les deux
+originaux partagent la graine 7 420 000. Le troisième bras s'est
+arrêté sur une erreur de traitement; il n'est pas compté comme
+origine complète.
+
+Pour Stage 2.1 développement 68/69, le calcul isolé du plan
+archivé donne 36 cas, 12 blocs et 16 entiers distincts, tous hors
+F1O : graines monde 2068/2069, génome 909/910 et 12 graines
+vie entre 7 520 000 et 7 522 011. Ce contrôle porte **uniquement
+sur le plan**. Les 36 gzip ne sont pas dans `main` et leur copie
+n'a pas été retrouvée dans les sources consultées. La
+[fiche de conservation](../../../../src/i3/docs/studies/stage2-replay-gate-development-68-69/PACKAGE_CUSTODY.md)
+épingle le bundle `i3-etape2-developpement.bundle` au SHA-256
+`b37a7c70952520b4c3be780eb67a0e4a244cff0a1fd723813c625ce822514f25`.
+Vérifier ce bundle et son manifeste s'ils redeviennent accessibles,
+sans régénérer les originaux. Aucun essai n'a été relancé.
