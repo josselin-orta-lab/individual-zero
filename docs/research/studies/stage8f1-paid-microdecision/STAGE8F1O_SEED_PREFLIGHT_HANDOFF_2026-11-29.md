@@ -244,3 +244,32 @@ et 81 sont des indices, pas des graines monde attestées par ce contrôle.
 Ces trois campagnes complètent les lacunes nommées au paragraphe
 précédent. La sélection P3 reste séparée et l'inventaire historique
 n'est pas exhaustif. Aucun essai n'a été rejoué.
+
+### Sélection P3 en amont de P4a
+
+Le [résultat original P3](../../../../src/i3/docs/studies/p3-mutation-pilot/selection-full.json.gz)
+décompresse vers le JSON de SHA-256
+`e45df7a494b01b02846128f5c93b30987a383edd65bd5884d6690740da11103e`.
+Les fonctions de calendrier et les constantes écologiques du
+[commit d'exécution](https://github.com/josselin-orta-lab/individual-zero/blob/52476fec3f39a7fd70bf611877b01d9c13d26009/src/i3/lab/p3_schedule.py),
+relues hors moteur, reproduisent l'empreinte de calendrier
+`230cd653f0a8e580682b351fa3474b9f4dbd9f3e98e7eec1fa61361c0e7289db`.
+
+Les 864 lignes de sélection vérifiées couvrent 72 indices monde et
+720 empreintes de traces distinctes. Les 144 empreintes présentes
+deux fois sont des paires G0 appariées entre bras, avec les mêmes
+coordonnées et identifiants de manifeste. Les allocations vérifiées
+comprennent 72 graines vie, 24 graines de génomes G0 et 96 graines
+de mutation inscrites dans le JSON, plus 72 graines monde dérivées
+du calendrier. Les 264 entiers sont distincts et ne recoupent
+aucune des 64 valeurs F1O. Le domaine textuel de choix du parent
+n'est pas un champ de graine entière et ne fait pas partie du total.
+
+Les 96 empreintes de parents correspondent aux génomes des
+emplacements indiqués dans la génération précédente. Les 48 entrées
+[G2 gelées](../../../../src/i3/docs/studies/p3-mutation-pilot/G2_GENOMES.json)
+recoupent les empreintes de génome, les parents et les graines de
+mutation de P3. Leur SHA-256 de fichier correspond à l'épingle
+de P4a, séparément de l'empreinte logique du résultat P3.
+Cela vérifie le lien P3 → P4a, pas l'intégralité de l'historique.
+Aucun moteur scientifique, monde ou génome n'a été exécuté ou régénéré.
