@@ -177,3 +177,43 @@ historiques non citées ne sont pas couvertes.
 Ces contrôles n'incluent pas les autres campagnes Stage 1/2, les graines
 implicites ni les transformations absentes des traces. Ils n'autorisent
 aucune exécution ni ne modifient les verdicts gelés.
+
+### Autres originaux Stage 2 et validation P4a
+
+Pour Content-48, Next-decision-24 et Realstate-fork-24, les manifestes
+des trois commits d'archive épinglés ont chacun le SHA-256 annoncé par
+leur rapport et leur fichier `MANIFEST.sha256` :
+
+| Campagne | Commit d'archive | Originaux | Paires |
+| --- | --- | ---: | ---: |
+| Content-48 | [459d0d9](https://github.com/josselin-orta-lab/individual-zero/commit/459d0d9f90ea8edae95881d4e3110b91a24f85f5) | 96 | 48 |
+| Next-decision-24 | [20ca7ef](https://github.com/josselin-orta-lab/individual-zero/commit/20ca7efbf7797fa7b1f12983ce68906b754b312c) | 48 | 24 |
+| Realstate-fork-24 | [e282118](https://github.com/josselin-orta-lab/individual-zero/commit/e28211865fd1d1e17173a115e81772702fb8cef1) | 48 | 24 |
+
+Les 192 originaux concordent avec les SHA-256 gzip et JSON, et avec
+les identités monde/génome/vie de leurs manifestes. La graine vie
+concorde aussi avec le champ `life.life_seed` et le manifeste de vie.
+Les 96 paires partagent chacune un triplet, un monde et un génome
+entre deux politiques distinctes. Les 288 graines distinctes ont
+été comparées comme entiers exacts, sans conversion flottante.
+Elles sont dans les trois domaines B1 d'au moins 2^60 et disjointes
+des 288 graines archivées de B1 exploratoire ainsi que des 64 F1O.
+C'est un contrôle des allocations enregistrées, pas une preuve
+d'indépendance écologique ni une reconstruction des flux RNG complets.
+
+Le [JSON P4a décompressé](../../../../src/i3/docs/studies/p4a-g2-heldout/validation-full.json.gz)
+a le SHA-256 publié
+`44adb1192d1aea87cf5d96a547f794de6f7fe33a566a5de90747a34429e8e8d6`
+et porte l'empreinte de calendrier
+`7d5785eca2f65b1562c2dca22bc4bd65f930250e8a0b032df18a030b22b38289`.
+Les 288 lignes correspondent aux 24 indices de validation, 12 par
+indice, avec 24 empreintes monde et 24 graines vie inscrites
+(`160000 + validation_world_index`). Les 24 graines monde
+(30 000–30 023) proviennent du
+[calendrier source](https://github.com/josselin-orta-lab/individual-zero/blob/01132efef08edb23143c4618d1a2491b23026eb4/src/i3/lab/p4a_schedule.py),
+pas d'un champ de graine dans le JSON original. Les deux plages sont
+disjointes de F1O.
+
+Three-arm-64, Water-divergence-24, le développement Stage 2.1 80/81
+et la sélection amont P3 ne sont pas couverts par cette passe.
+Aucun essai n'a été ouvert ou rejoué.
