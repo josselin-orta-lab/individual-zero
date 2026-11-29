@@ -67,3 +67,27 @@ nouvelles graines indépendamment prouvées. La graine commune `20261120`
 et la graine `1234` des tests logiciels initiaux sont absentes des
 64 allocations F1O (DEV et réservées). Vérification Python standard
 uniquement, sans import du moteur. Le contrôle exhaustif reste ouvert.
+
+### Plans A–C et témoins de naissance F1K–N
+
+Dans les plans scientifiques Stage 8 A/B/C des artefacts `14278546177`,
+`14329303886` et `14455899574`, les six champs `world_index`,
+`world_seed`, `life_seed`, `genome_seed`, `parent_draw_seed` et
+`mutation_seed` contiennent respectivement 8 640, 9 216 et 12 288
+occurrences au total par plan. Les 30 144 valeurs sont des entiers
+supérieurs ou égaux à 2^60, distincts de chacune des 64 graines F1O.
+C'est aussi la borne inférieure imposée par l'allocateur GSR historique,
+blob `cbaebe65470291603f54c4955a937c638580f462`. Ce contrôle porte
+sur les plans et les domaines sources, pas sur les graines transformées
+en cours de vie ni sur les plans techniques non inclus.
+
+Les 16 origines K, 32 L, 32 M et 48 N ont chacune été comparées à leur
+grille figée depuis les originaux : ZIP Actions `14748095702`,
+`14972125191` et `15119073299` pour K/M/N, et tar/manifestes de
+la [Release RAW F1L](https://github.com/josselin-orta-lab/individual-zero/releases/tag/i3-stage8f1l-t60-raw-heldout-once)
+pour L. Empreintes des conteneurs et des 128 sources (gzip et JSON)
+vérifiées. Les 256 états RNG de naissance correspondent exactement à
+leurs graines preregistrées : deux flux par origine, avant le premier
+tick. Ce résultat corrobore les graines des exécutions scientifiques K–N.
+Il ne couvre pas leurs répétitions DEV, ni les autres chemins de l'i3,
+et n'ouvre aucun droit de relance ou d'exposition F1O.
