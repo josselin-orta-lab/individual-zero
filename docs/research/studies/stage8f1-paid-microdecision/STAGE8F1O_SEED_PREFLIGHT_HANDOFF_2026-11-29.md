@@ -48,3 +48,22 @@ Les vérifications d'exécution sont donc prouvées pour F1I, F1J et F1O DEV
 dans cette passe, pas pour tout l'historique. Les archives F1O DEV expirent
 le 26 janvier 2027 selon GitHub Actions. Pas de nouvelle publication RAW ou
 COLD et pas de revendication de conservation durable des ZIP.
+
+### Témoin indirect dans F1C
+
+Le fixture commun (`29f253440dc328830ee98feb3f84448bdab17ad9`)
+construit le Mind avec la graine `20261120`. Dans le JSON original
+F1C déjà authentifié, les quatre états pré-décision (deux flux sous chacun
+des bras `retain` et `discard_after_compute`) concordent exactement avec
+les états initiaux Python de `Random("i3-life:20261120")` et
+`Random("i3-budget-order:20261120")`. Un contrôle avec la graine
+`20261121` échoue pour les quatre. C'est une corroboration de la graine
+connue par l'état archivé, pas une inférence à partir d'un champ absent.
+
+F1B ne fournit qu'une empreinte du témoin pré-décision. Les cinq ZIP
+F1D–H incluent tous des octets F1C identiques à l'original, et F1H inclut
+aussi les octets F1F vérifiés. Cette filiation ne compte pas comme de
+nouvelles graines indépendamment prouvées. La graine commune `20261120`
+et la graine `1234` des tests logiciels initiaux sont absentes des
+64 allocations F1O (DEV et réservées). Vérification Python standard
+uniquement, sans import du moteur. Le contrôle exhaustif reste ouvert.
