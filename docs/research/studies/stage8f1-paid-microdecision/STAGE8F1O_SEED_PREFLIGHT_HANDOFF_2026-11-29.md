@@ -135,3 +135,45 @@ hexadécimales sont vérifiées séparément des graines entières.
 Ce sont des vérifications de plan, pas des traces d'exécution :
 aucun monde n'a été instancié et les graines intermédiaires ou
 historiques non citées ne sont pas couvertes.
+
+### G2, B1 exploratoire et Candidate-I 66/67
+
+- **G2.** Les 15 JSON versionnés dans `g2-first-falsifier`,
+  `g2b-p11-heldout`, `g2c-p12-heldout` et `g2e-p13-v2`
+  ont été parcourus récursivement dans l'arbre
+  `1b6f6f68fb2dfd3894a464be9f89a2693a836edf`. Onze contiennent
+  des entiers sous une clé segmentée `seed` ou `seeds` (scalaires
+  et éléments de tableaux ; booléens exclus) : 1 731 occurrences,
+  321 valeurs distinctes, de 1 à 1 000 299. Aucune ne figure parmi
+  les 64 graines F1O. C'est un contrôle des champs inclus, pas une
+  reconstitution de l'exécution ni un inventaire du corpus P4a.
+- **Stage 2 B1, développement exploratoire.** Le ZIP du [run original](https://github.com/josselin-orta-lab/individual-zero/actions/runs/42735037051)
+  (`13725454291`) et son manifeste concordent avec les SHA-256
+  de [la garde d'archive](../../../../src/i3/docs/studies/stage2-replay-gate-selected-design/B1_ARCHIVE_ONCE.json).
+  Les 192 originaux ont été décompressés en lecture seule : identité
+  et SHA-256 gzip/JSON concordent avec le manifeste. Les 192 lignes
+  réduites concordent avec les identités et empreintes source, monde
+  et génome des originaux. Les 96 paires partagent chacune le même
+  triplet monde/génome/vie entre bras. Les 288 graines distinctes
+  appartiennent aux trois domaines disjoints de l'allocateur
+  (`[k×2^60, (k+1)×2^60)` pour `k = 1, 2, 3` respectivement),
+  hors réserve et DEV F1O. Cela ne prouve pas l'indépendance des paires.
+  La copie existante est épinglée au [commit d'archive](https://github.com/josselin-orta-lab/individual-zero/commit/50380d16b0b6e7ac1e91702060be83784ba85cc7).
+- **Stage 1 Candidate-I 66/67.** Le ZIP `13638016901` du
+  [run original](https://github.com/josselin-orta-lab/individual-zero/actions/runs/42532125173)
+  concorde avec le SHA-256 Actions
+  `28eea0fe5f3e685e7258811be1d7e9c263d6cdf1ac377f2aa1cf8fd02fa3ede7`.
+  Les 48 cas du plan enregistré utilisent 2 graines monde, 2 graines
+  génome et 12 graines vie (7 510 000 à 7 512 011), toutes hors F1O.
+  Les 11 originaux archivés concordent avec les 11 premières identités
+  du plan et leurs champs vie et monde. Seuls les dix premiers ont
+  les empreintes individuelles et les réductions de `cases.json`.
+  Le onzième est authentifié par le ZIP et identifié dans
+  `failure.json` : vie exécutée, réducteur en échec, non admise.
+  L'[archive Git](https://github.com/josselin-orta-lab/individual-zero/commit/18a7e27bd79de81280e171fdf682f8a5f4195830)
+  préserve le caractère partiel de cette exécution. Aucun cas complété
+  ou rejoué rétroactivement.
+
+Ces contrôles n'incluent pas les autres campagnes Stage 1/2, les graines
+implicites ni les transformations absentes des traces. Ils n'autorisent
+aucune exécution ni ne modifient les verdicts gelés.
