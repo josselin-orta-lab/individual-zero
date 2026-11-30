@@ -6,13 +6,18 @@ on:
     paths:
       - 'tools/stage8f1o_dev_native.py'
       - 'tools/stage8f1o_dev_cold.py'
+      - 'tools/stage8f1o_one_shot_*.py'
+      - 'tools/stage8f1o_scientific_native.py'
+      - 'tools/stage8f1o_independent_scientific_cold.py'
+      - 'tests/test_stage8f1o_one_shot.py'
+      - '.github/workflows/i3-stage8f1o-heldout-science-manual-once.yml'
       - 'tests/test_stage8f1o_dev.py'
       - '.github/workflows/i3-stage8f1o-dev-native-cold.yml'
 permissions:
   contents: read
 jobs:
   static:
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feat/i3-stage8-f1o-paid-private-errors-dev-20261127'
+    if: github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'feat/i3-stage8-f1o-paid-private-errors-dev-20261127' || github.head_ref == 'feat/i3-stage8-f1o-one-shot-science-20261130' || github.head_ref == 'audit/i3-stage8-f1o-one-shot-second-dev-20261130')
     runs-on: ubuntu-latest
     env:
       PYTHONPATH: 'src:.'
@@ -26,7 +31,8 @@ jobs:
           python-version: '3.11'
       - run: |
           python -m tools.stage8f1o_prereg_static_guard
-          python -m unittest -v tests.test_stage8f1o_prereg_static_guard tests.test_stage8f1o_dev
+          python -m unittest -v tests.test_stage8f1o_prereg_static_guard tests.test_stage8f1o_dev tests.test_stage8f1o_one_shot
+          python -m tools.stage8f1o_one_shot_reservation --readonly-pins
           python -m py_compile tools/stage8f1o_dev_native.py tools/stage8f1o_dev_cold.py
   native:
     needs: static
@@ -47,11 +53,15 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m tools.stage8f1o_dev_native --cohort "${{ matrix.cohort }}" --output-dir "$RUNNER_TEMP/f1o"
+      - name: Exercise one-shot archive packaging on DEV originals only
+        run: python -m tools.stage8f1o_one_shot_evidence pack-dev "$RUNNER_TEMP/f1o" "$RUNNER_TEMP/f1o-dev-bundle"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: f1o-dev-${{ matrix.cohort }}-original-${{ github.run_id }}
-          path: ${{ runner.temp }}/f1o
+          path: |
+            ${{ runner.temp }}/f1o
+            ${{ runner.temp }}/f1o-dev-bundle
           if-no-files-found: error
           retention-days: 60
   cold:
@@ -76,7 +86,9 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: f1o-dev-${{ matrix.cohort }}-original-${{ github.run_id }}
-          path: ${{ runner.temp }}/f1o
+          path: ${{ runner.temp }}/download
+      - name: Independently unpack and compare DEV raw archive byte-for-byte
+        run: python -m tools.stage8f1o_one_shot_evidence verify-dev "$RUNNER_TEMP/download/f1o-dev-bundle" "$RUNNER_TEMP/download/f1o" "$RUNNER_TEMP/f1o"
       - run: python -m tools.stage8f1o_dev_cold --cohort "${{ matrix.cohort }}" --original-dir "$RUNNER_TEMP/f1o" --output "$RUNNER_TEMP/f1o-cold-${{ matrix.cohort }}.json"
       - uses: actions/upload-artifact@v4
         with:

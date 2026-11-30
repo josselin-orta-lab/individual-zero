@@ -9,6 +9,7 @@ import gzip
 from hashlib import sha256
 import json
 from math import fsum, isfinite
+from random import Random
 from pathlib import Path
 import subprocess
 import sys
@@ -69,12 +70,12 @@ def invoice(rec, world, blocks):
     return rec["after"]
 
 
-def expected_world(grid, origin):
+def expected_world(grid, origin, *, scientific=False):
     e = next(x for x in grid["ecologies"] if x["id"] == origin["ecology"])
     adapted = dict(e, water=e["water_position"], food=e["food_position"],
                    token=e["food_token"])
     world = K.origin_world({"ecologies": [adapted]}, origin)
-    world["world_spec"]["name"] = "F1O_DEV_"+origin["id"]+"_"+e["id"]
+    world["world_spec"]["name"] = ("F1O_HELDOUT_" if scientific else "F1O_DEV_")+origin["id"]+"_"+e["id"]
     return world
 
 
@@ -110,21 +111,29 @@ def check_forecast(witness, mode, private, stats, history, t, body, action, para
     return pred
 
 
-def life(obj, origin, grid, cohort, order):
-    check(obj["phase"] == PHASE and obj["origin"] == origin and obj["cohort"] == cohort
+def life(obj, origin, grid, cohort, order, *, scientific=False, pairs=None):
+    phase = "F1O_HELDOUT_RELEASE" if scientific else PHASE
+    diagnostics = scientific or cohort == "A"
+    check(obj["phase"] == phase and obj["origin"] == origin and obj["cohort"] == cohort
           and obj["order"] == list(order) and obj["failure"] is None
           and len(obj["steps"]) == 24, "incomplete native origin (no replacement)")
-    world = expected_world(grid,origin)
+    world = expected_world(grid,origin,scientific=scientific)
     K.world_eq(obj["genesis"]["world"],world,"frozen DEV genesis")
     world = obj["genesis"]["world"]
     mind = obj["genesis"]["mind"]
     fields = K.private(mind,"F1JFixedRoundMind")
     check(not K.effects(mind) and not fields["buffer"]["__deque__"]
           and fields["last"] is None and not records(mind)
-          and fields["observer_full_competition"] is (cohort=="A")
-          and fields["observer_decision_diagnostics"] is (cohort=="A")
+          and fields["observer_full_competition"] is diagnostics
+          and fields["observer_decision_diagnostics"] is diagnostics
           and all(v == 0. for row in fields["values"] for v in row),
           "invented prenatal learning or wrong diagnostics flag")
+    # Reconstruct seed-specific initial RNG state independently, without a Mind.
+    def typed(value):
+        return {"__tuple__":[typed(v) for v in value]} if isinstance(value,tuple) else value
+    for field, prefix in (("rng","i3-life:"),("_budget_rng","i3-budget-order:")):
+        check(fields[field]=={"__random_state__":typed(Random(prefix+str(origin["seed"])).getstate())},
+              "genesis RNG does not match the frozen origin seed")
     gains = []
     for t,row in enumerate(obj["steps"],1):
         check(row["t"] == t and row["before_mind"] == mind and world["t"] == t-1
@@ -148,8 +157,11 @@ def life(obj, origin, grid, cohort, order):
         remaining[0]-=cost["energy"]
         remaining[4]-=cost["vigilance"]
         I.body_equal(row["decision_remaining"],remaining,"native decision allowance")
-        if cohort=="A":
+        if diagnostics:
             J.cold_paid_fixed_competition(row)
+            witness=row["decision_info"]["observer"]["competition_witness"]
+            check(witness["final_admitted_action"]==row["action"] and witness["status"]=="ACTION_ADMITTED",
+                  "native admitted action differs from witness")
         else:
             check("observer" not in row["decision_info"]
                   and work["cycles"]==3+row["decision_info"]["cycles"],
@@ -184,6 +196,14 @@ def life(obj, origin, grid, cohort, order):
             y=learned["body"]
             gains.append(fsum(abs(a-b)-abs(c-b) for a,b,c in
                               zip(pred["masked"],y,pred["corrected"]))/5.)
+            if pairs is not None:
+                pairs.append({"t":t,"masked":pred["masked"],"corrected":pred["corrected"],
+                              "target":y,"action":row["action"],
+                              "matched":row["forecasts"]["corrected"]["selected_tick"] is not None,
+                              "clipped":{mode:sum(not 0<=b+m+.5*e<=100 for b,m,e in
+                                  zip(pre["body"],row["forecasts"][mode]["mean"],
+                                      row["forecasts"][mode]["applied_error"]))
+                                  for mode in ORDERS[0]}})
         K.world_eq(row["end_world"],end,"postwrite native body")
         end_fields=K.private(row["end_mind"])
         prev_fields=K.private(learned_mind)

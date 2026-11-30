@@ -176,7 +176,12 @@ def native_tick(world, mind, order, row):
 
 def life(cohort, origin, order):
     world, mind = create_dev(cohort, origin)
-    result = {"phase": PHASE, "origin": origin, "cohort": cohort,
+    return run_native_life(world, mind, origin, cohort, order, PHASE)
+
+
+def run_native_life(world, mind, origin, cohort, order, phase):
+    """Shared paid life execution, does not instantiate any origin."""
+    result = {"phase": phase, "origin": origin, "cohort": cohort,
               "order": list(order), "genesis": {"world": D._snapshot_world(world),
                                                 "mind": C.seal_mind(mind)},
               "steps": [], "failure": None}
