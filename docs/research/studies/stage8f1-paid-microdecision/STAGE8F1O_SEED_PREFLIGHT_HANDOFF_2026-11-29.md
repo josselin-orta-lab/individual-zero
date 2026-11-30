@@ -362,3 +362,24 @@ graine vie, mode et graine de génome G0 (901 ou 902). Toutes les
 valeurs entières citées ici sont hors F1O. Les graines monde
 numériques proviennent des allocations source et leurs empreintes
 des archives. Aucun moteur ni essai n'a été relancé.
+
+### Validation P4b et diagnostics de développement P5b/P5c
+
+Le [JSON original P4b](../../../../src/i3/docs/studies/p4b-paid-outcome-learning/learning-full.json.gz)
+décompressé correspond au SHA-256 publié
+`688463e4fbb71cb88d57d0cafbe70eb033adeafe8ae8551d42bec58dfa9e395c`.
+Ses 576 lignes portent 576 empreintes de trace distinctes.
+Les 288 paires normal/shadow-discard conservent le même génome,
+le même monde et la même graine vie. Les identités génome recoupent
+les 48 entrées G2 gelées. Les 24 indices de validation 24–47
+correspondent aux 24 graines vie enregistrées 260024–260047 et aux
+24 graines monde 30024–30047 dérivées du plan P2. Aucun recoupement
+avec F1O. Les 576 lignes ne sont pas 576 unités expérimentales :
+P4b définit quatre populations comme unités.
+
+Les diagnostics de développement P5b et P5c sont distincts des
+panneaux archivés ci-dessus. Les plans documentent respectivement
+72 et 48 cas, avec graines vie 460020–460025 et 660026–660031,
+graines monde P2 2020–2025 et 2026–2031, et génomes G0 901/902.
+Ces plages sont hors F1O. Les originaux de ces deux diagnostics
+n'ont pas été vérifiés ici. Aucun essai n'a été relancé.
