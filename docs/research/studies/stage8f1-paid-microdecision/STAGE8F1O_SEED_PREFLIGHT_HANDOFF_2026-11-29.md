@@ -332,3 +332,33 @@ n'a pas été retrouvée dans les sources consultées. La
 `b37a7c70952520b4c3be780eb67a0e4a244cff0a1fd723813c625ce822514f25`.
 Vérifier ce bundle et son manifeste s'ils redeviennent accessibles,
 sans régénérer les originaux. Aucun essai n'a été relancé.
+
+### Archives P5a–e
+
+Les cinq gzip versionnés concordent avec les SHA-256 publiés pour
+les octets compressés et le JSON décompressé. Les coordonnées et
+graines inscrites dans les archives ont été vérifiées comme suit :
+
+| Panneau | Lignes archivées | Graines vie enregistrées | Graines monde dérivées de P2 |
+| --- | ---: | --- | --- |
+| [P5a](../../../../src/i3/docs/studies/p5a-paid-component-screen/) | 1 152 | 360048–360071 | 30048–30071 |
+| [P5b](../../../../src/i3/docs/studies/p5b-paid-readout-heldout/) | 1 152 | 560072–560095 | 30072–30095 |
+| [P5c](../../../../src/i3/docs/studies/p5c-paid-score-addends/) | 1 152 | 760096–760119 | 30096–30119 |
+| [P5d](../../../../src/i3/docs/studies/p5d-resource-acquisition/) | 24 | 860032–860037 | 2032–2037 |
+| [P5e](../../../../src/i3/docs/studies/p5e-full-competition/) | 24 | 860038–860043 | 2038–2043 |
+
+Pour A–C, les 3 456 lignes correspondent aux produits complets
+population, bras, emplacement, écologie, répétition et mode.
+Chaque panneau a 24 indices monde, 24 empreintes monde distinctes
+et des identités génome conformes aux 48 entrées G2 gelées de P3.
+Le nombre d'empreintes de traces distinctes est de 1 026, 1 095
+et 856, respectivement. Les groupes d'empreintes répétées
+(76, 42 et 280) partagent les mêmes coordonnées hors mode. Ces
+totaux ne mesurent pas des répétitions indépendantes.
+
+Pour D–E, les deux plans embarqués reproduisent leur empreinte
+canonique. Les 48 reçus correspondent à leur indice, écologie,
+graine vie, mode et graine de génome G0 (901 ou 902). Toutes les
+valeurs entières citées ici sont hors F1O. Les graines monde
+numériques proviennent des allocations source et leurs empreintes
+des archives. Aucun moteur ni essai n'a été relancé.
