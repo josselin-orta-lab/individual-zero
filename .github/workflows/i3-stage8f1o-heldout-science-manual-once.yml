@@ -1,0 +1,185 @@
+# MANUAL ONLY. Do not dispatch during construction or DEV.
+name: I3 Stage8-F1O one-shot 48 heldout forecast accuracy T24
+on:
+  workflow_dispatch:
+    inputs:
+      approved_source_sha:
+        description: Exact reviewed main SHA
+        required: true
+        type: string
+      consume_ack:
+        description: CONSUME_F1O_48_ROOTS_NO_SCIENTIFIC_RETRY
+        required: true
+        type: string
+      rehearsal_run_ids:
+        description: Two distinct successful first-attempt same-tree DEV run IDs separated by comma
+        required: true
+        type: string
+concurrency:
+  group: i3-stage8f1o-t24-consumed-once
+  cancel-in-progress: false
+permissions:
+  contents: read
+  actions: read
+env:
+  RAW_TAG: i3-stage8f1o-t24-raw-heldout-once
+  COLD_TAG: i3-stage8f1o-t24-cold-heldout-once
+jobs:
+  source_reservation_and_native_original:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      consumed: ${{ steps.claim.outcome == 'success' }}
+    env:
+      PYTHONPATH: 'src:.'
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      F1L_PROTECTION_AUDIT_TOKEN: ${{ secrets.F1L_PROTECTION_AUDIT_TOKEN }}
+      F1O_APPROVED_SOURCE_SHA: ${{ inputs.approved_source_sha }}
+      F1O_CONSUME_ACK: ${{ inputs.consume_ack }}
+      F1O_REHEARSAL_RUN_IDS: ${{ inputs.rehearsal_run_ids }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Static protocol and hostile software tests (zero scientific births)
+        run: |
+          set -euo pipefail
+          python -m tools.stage8f1o_one_shot_reservation --readonly-pins
+          python -m unittest -v tests.test_stage8f1o_prereg_static_guard tests.test_stage8f1o_dev tests.test_stage8f1o_one_shot
+      - name: Atomic create-only protected ref BEFORE first O birth
+        id: claim
+        run: python -m tools.stage8f1o_one_shot_reservation --reserve "$RUNNER_TEMP/F1O_RESERVATION.json"
+      - name: Verify claim and execute originals exactly once
+        run: |
+          set -euo pipefail
+          python -m tools.stage8f1o_one_shot_reservation --verify "$RUNNER_TEMP/F1O_RESERVATION.json"
+          python -m tools.stage8f1o_scientific_native --reservation "$RUNNER_TEMP/F1O_RESERVATION.json" --output-dir "$RUNNER_TEMP/f1o-originals"
+      - name: Preserve candidate receipt even if remote creation was ambiguous
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: f1o-claim-candidate-${{ github.run_id }}
+          path: ${{ runner.temp }}/F1O_RESERVATION.PENDING.json
+          if-no-files-found: ignore
+          retention-days: 90
+      - name: Package actual original or partial native files; no reconstruction
+        if: always() && steps.claim.outcome == 'success'
+        run: python -m tools.stage8f1o_one_shot_evidence pack-science "$RUNNER_TEMP/f1o-originals" "$RUNNER_TEMP/f1o-bundle" "$RUNNER_TEMP/F1O_RESERVATION.json"
+      - name: Preserve originals and receipts even if an upload or release fails
+        if: always() && steps.claim.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: f1o-original-custody-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/F1O_RESERVATION.json
+            ${{ runner.temp }}/F1O_RESERVATION.NATIVE_START_LOCK
+            ${{ runner.temp }}/f1o-originals/
+            ${{ runner.temp }}/f1o-bundle/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Publish immutable RAW (complete or partial) at protected claim
+        if: always() && steps.claim.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          receipt="$RUNNER_TEMP/F1O_RESERVATION.json"
+          res=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["reservation_commit"])' "$receipt")
+          files=("$receipt" "$RUNNER_TEMP/f1o-bundle/F1O_ORIGINALS.tar.gz" "$RUNNER_TEMP/f1o-bundle/F1O_CUSTODY_MANIFEST.json")
+          if [ -f "$RUNNER_TEMP/F1O_RESERVATION.NATIVE_START_LOCK" ]; then files+=("$RUNNER_TEMP/F1O_RESERVATION.NATIVE_START_LOCK"); fi
+          gh release create "$RAW_TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --target "$res" --prerelease --latest=false --title 'F1O first-only native RAW or partial evidence' --notes '48-root allocation irreversibly consumed before births. No retry; partial evidence retained.'
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RAW_TAG" --jq .immutable)" = true
+  independent_python312_cold:
+    needs: source_reservation_and_native_original
+    if: always() && github.run_attempt == 1 && needs.source_reservation_and_native_original.outputs.consumed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      actions: read
+    env:
+      PYTHONPATH: '.'
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      F1L_PROTECTION_AUDIT_TOKEN: ${{ secrets.F1L_PROTECTION_AUDIT_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download immutable RAW release assets, NOT native runner state
+        run: gh release download "$RAW_TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/f1o-raw"
+      - name: Independently verify immutable bytes, native physical costs and frozen forecasts
+        run: python -m tools.stage8f1o_independent_scientific_cold audit "$RUNNER_TEMP/f1o-raw" "$RUNNER_TEMP/f1o-cold"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: f1o-cold-${{ github.run_id }}
+          path: ${{ runner.temp }}/f1o-cold/F1O_INDEPENDENT_COLD_T24.json
+          if-no-files-found: warn
+          retention-days: 90
+  final_immutable_cold_publication:
+    needs: [source_reservation_and_native_original, independent_python312_cold]
+    if: always() && github.run_attempt == 1 && needs.source_reservation_and_native_original.outputs.consumed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    env:
+      PYTHONPATH: '.'
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      F1L_PROTECTION_AUDIT_TOKEN: ${{ secrets.F1L_PROTECTION_AUDIT_TOKEN }}
+      COLD_JOB: ${{ needs.independent_python312_cold.result }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Recover claim receipt from immutable RAW release
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RAW_TAG" --jq .immutable)" = true
+          gh release download "$RAW_TAG" --repo "$GITHUB_REPOSITORY" --pattern F1O_RESERVATION.json --dir "$RUNNER_TEMP/f1o-claim"
+      - uses: actions/download-artifact@v4
+        if: needs.independent_python312_cold.result == 'success'
+        with:
+          name: f1o-cold-${{ github.run_id }}
+          path: ${{ runner.temp }}/f1o-terminal
+      - name: Publish immutable COLD verdict or inconclusive no-retry status
+        shell: bash
+        run: |
+          set -euo pipefail
+          receipt="$RUNNER_TEMP/f1o-claim/F1O_RESERVATION.json"
+          mkdir -p "$RUNNER_TEMP/f1o-terminal"
+          python -m tools.stage8f1o_independent_scientific_cold publish-status "$RUNNER_TEMP/f1o-terminal" "$COLD_JOB" "$receipt"
+          res=$(python -c 'import json,sys;print(json.load(open(sys.argv[1]))["reservation_commit"])' "$receipt")
+          files=("$receipt" "$RUNNER_TEMP/f1o-terminal/F1O_FINAL_STATUS.json")
+          if [ -f "$RUNNER_TEMP/f1o-terminal/F1O_INDEPENDENT_COLD_T24.json" ]; then files+=("$RUNNER_TEMP/f1o-terminal/F1O_INDEPENDENT_COLD_T24.json"); fi
+          gh release create "$COLD_TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --target "$res" --prerelease --latest=false --title 'F1O independent cold first-only verdict' --notes 'Calibration only; no native retry and no Stage2 promotion.'
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$COLD_TAG" --jq .immutable)" = true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: f1o-terminal-${{ github.run_id }}
+          path: ${{ runner.temp }}/f1o-terminal/
+          if-no-files-found: warn
+          retention-days: 90
