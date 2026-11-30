@@ -381,5 +381,19 @@ Les diagnostics de développement P5b et P5c sont distincts des
 panneaux archivés ci-dessus. Les plans documentent respectivement
 72 et 48 cas, avec graines vie 460020–460025 et 660026–660031,
 graines monde P2 2020–2025 et 2026–2031, et génomes G0 901/902.
-Ces plages sont hors F1O. Les originaux de ces deux diagnostics
-n'ont pas été vérifiés ici. Aucun essai n'a été relancé.
+Ces plages sont hors F1O.
+
+Les journaux historiques confirment que les diagnostics ont été
+exécutés en Python 3.11 et 3.12. Pour [P5b](https://github.com/josselin-orta-lab/individual-zero/actions/runs/42202272840),
+le code `1021ebe8f62a739077068f8bc237b3248918d710` vérifie 72 lignes
+et produit 11 lignes agrégées identiques dans les deux jobs.
+Pour [P5c](https://github.com/josselin-orta-lab/individual-zero/actions/runs/42228120893),
+le code `14927a1615431b0a402f6b64efa9e64a733ebafb` vérifie 48 reçus
+et produit sept lignes agrégées identiques. Les
+[extraits de journaux](P5_DEVELOPMENT_CI_EXCERPTS_2026-11-30.txt)
+conservent les assertions, révisions et sorties horodatées.
+Les JSON individuels étaient écrits dans le répertoire temporaire
+des jobs et les deux listes d'artefacts sont vides. Les sources
+attestent les allocations prévues; les journaux corroborent
+l'exécution et les agrégats, pas les graines de chaque ligne
+originale absente. Aucun essai n'a été relancé.

@@ -1,0 +1,62 @@
+P5b / P5c development diagnostics: selected historical GitHub Actions log lines.
+Read on 2026-11-30. ANSI color escapes removed; timestamps retained.
+These excerpts are not row-level originals. Job conclusions: success.
+
+P5b Python 3.12; job 127840203971
+2026-11-06T10:23:20.6311083Z 1021ebe8f62a739077068f8bc237b3248918d710
+2026-11-06T10:23:29.2568531Z PYTHONPATH=src python -m i3.lab.p5b_development_diagnostic --run-development > "$RUNNER_TEMP/p5b-development.json"
+2026-11-06T10:23:29.2570465Z assert len(p["lives"])==72 and set(p["comparison"])=={
+2026-11-06T10:23:29.2571548Z assert p["validation"]=="NOT_OPENED" and p["reserve"]=="LOCKED"
+2026-11-06T10:23:35.7208573Z DEV FIRST ACTION DIVERGENCE blind_action_predictions pairs divergent 12 first 4
+2026-11-06T10:23:35.7209302Z DEV FIRST ACTION DIVERGENCE blind_all pairs divergent 12 first 2
+2026-11-06T10:23:35.7209958Z DEV FIRST ACTION DIVERGENCE blind_predictions pairs divergent 12 first 2
+2026-11-06T10:23:35.7210658Z DEV FIRST ACTION DIVERGENCE blind_sleep_forecast pairs divergent 12 first 6
+2026-11-06T10:23:35.7211297Z DEV FIRST ACTION DIVERGENCE blind_sources pairs divergent 6 first 13
+2026-11-06T10:23:35.7213385Z DEV blind_action_predictions lives 12 censored 8 steps 1370 inactive 841 paid_energy 212.1354 observers {'action_admitted': 529, 'control_rejected': 0, 'no_funded_score': 1, 'no_processing_budget': 840, 'offered_options': 4031, 'rejected_controls': 9, 'scored_options': 4029} offered {'exploration': 960, 'movement': 1701, 'resource': 310, 'rest': 1060} scored {'exploration': 960, 'movement': 1701, 'resource': 310, 'rest': 1058}
+2026-11-06T10:23:35.7217359Z DEV blind_all lives 12 censored 8 steps 1370 inactive 715 paid_energy 287.4086 observers {'action_admitted': 655, 'control_rejected': 1, 'no_funded_score': 1, 'no_processing_budget': 713, 'offered_options': 5256, 'rejected_controls': 11, 'scored_options': 5251} offered {'exploration': 1244, 'movement': 2452, 'resource': 246, 'rest': 1314} scored {'exploration': 1244, 'movement': 2452, 'resource': 246, 'rest': 1309}
+2026-11-06T10:23:35.7220682Z DEV blind_predictions lives 12 censored 8 steps 1370 inactive 715 paid_energy 287.4086 observers {'action_admitted': 655, 'control_rejected': 1, 'no_funded_score': 1, 'no_processing_budget': 713, 'offered_options': 5256, 'rejected_controls': 11, 'scored_options': 5251} offered {'exploration': 1244, 'movement': 2452, 'resource': 246, 'rest': 1314} scored {'exploration': 1244, 'movement': 2452, 'resource': 246, 'rest': 1309}
+2026-11-06T10:23:35.7224235Z DEV blind_sleep_forecast lives 12 censored 8 steps 1370 inactive 96 paid_energy 784.6928 observers {'action_admitted': 1274, 'control_rejected': 0, 'no_funded_score': 0, 'no_processing_budget': 96, 'offered_options': 10627, 'rejected_controls': 7, 'scored_options': 10627} offered {'exploration': 2508, 'movement': 4064, 'resource': 1507, 'rest': 2548} scored {'exploration': 2508, 'movement': 4064, 'resource': 1507, 'rest': 2548}
+2026-11-06T10:23:35.7227559Z DEV blind_sources lives 12 censored 8 steps 1370 inactive 200 paid_energy 649.7206 observers {'action_admitted': 1170, 'control_rejected': 0, 'no_funded_score': 0, 'no_processing_budget': 200, 'offered_options': 8985, 'rejected_controls': 9, 'scored_options': 8985} offered {'exploration': 2272, 'movement': 3594, 'resource': 779, 'rest': 2340} scored {'exploration': 2272, 'movement': 3594, 'resource': 779, 'rest': 2340}
+2026-11-06T10:23:35.7230832Z DEV full lives 12 censored 8 steps 1370 inactive 109 paid_energy 756.5394 observers {'action_admitted': 1261, 'control_rejected': 0, 'no_funded_score': 0, 'no_processing_budget': 109, 'offered_options': 10585, 'rejected_controls': 6, 'scored_options': 10585} offered {'exploration': 2486, 'movement': 3989, 'resource': 1588, 'rest': 2522} scored {'exploration': 2486, 'movement': 3989, 'resource': 1588, 'rest': 2522}
+
+P5b Python 3.11; job 127840204231
+2026-11-06T10:23:19.9234535Z 1021ebe8f62a739077068f8bc237b3248918d710
+2026-11-06T10:23:30.6853586Z PYTHONPATH=src python -m i3.lab.p5b_development_diagnostic --run-development > "$RUNNER_TEMP/p5b-development.json"
+2026-11-06T10:23:30.6856238Z assert len(p["lives"])==72 and set(p["comparison"])=={
+2026-11-06T10:23:39.1484328Z DEV FIRST ACTION DIVERGENCE blind_action_predictions pairs divergent 12 first 4
+2026-11-06T10:23:39.1485698Z DEV FIRST ACTION DIVERGENCE blind_all pairs divergent 12 first 2
+2026-11-06T10:23:39.1486922Z DEV FIRST ACTION DIVERGENCE blind_predictions pairs divergent 12 first 2
+2026-11-06T10:23:39.1487968Z DEV FIRST ACTION DIVERGENCE blind_sleep_forecast pairs divergent 12 first 6
+2026-11-06T10:23:39.1488743Z DEV FIRST ACTION DIVERGENCE blind_sources pairs divergent 6 first 13
+2026-11-06T10:23:39.1491359Z DEV blind_action_predictions lives 12 censored 8 steps 1370 inactive 841 paid_energy 212.1354 observers {'action_admitted': 529, 'control_rejected': 0, 'no_funded_score': 1, 'no_processing_budget': 840, 'offered_options': 4031, 'rejected_controls': 9, 'scored_options': 4029} offered {'exploration': 960, 'movement': 1701, 'resource': 310, 'rest': 1060} scored {'exploration': 960, 'movement': 1701, 'resource': 310, 'rest': 1058}
+2026-11-06T10:23:39.1496352Z DEV blind_all lives 12 censored 8 steps 1370 inactive 715 paid_energy 287.4086 observers {'action_admitted': 655, 'control_rejected': 1, 'no_funded_score': 1, 'no_processing_budget': 713, 'offered_options': 5256, 'rejected_controls': 11, 'scored_options': 5251} offered {'exploration': 1244, 'movement': 2452, 'resource': 246, 'rest': 1314} scored {'exploration': 1244, 'movement': 2452, 'resource': 246, 'rest': 1309}
+2026-11-06T10:23:39.1499641Z DEV blind_predictions lives 12 censored 8 steps 1370 inactive 715 paid_energy 287.4086 observers {'action_admitted': 655, 'control_rejected': 1, 'no_funded_score': 1, 'no_processing_budget': 713, 'offered_options': 5256, 'rejected_controls': 11, 'scored_options': 5251} offered {'exploration': 1244, 'movement': 2452, 'resource': 246, 'rest': 1314} scored {'exploration': 1244, 'movement': 2452, 'resource': 246, 'rest': 1309}
+2026-11-06T10:23:39.1503323Z DEV blind_sleep_forecast lives 12 censored 8 steps 1370 inactive 96 paid_energy 784.6928 observers {'action_admitted': 1274, 'control_rejected': 0, 'no_funded_score': 0, 'no_processing_budget': 96, 'offered_options': 10627, 'rejected_controls': 7, 'scored_options': 10627} offered {'exploration': 2508, 'movement': 4064, 'resource': 1507, 'rest': 2548} scored {'exploration': 2508, 'movement': 4064, 'resource': 1507, 'rest': 2548}
+2026-11-06T10:23:39.1506446Z DEV blind_sources lives 12 censored 8 steps 1370 inactive 200 paid_energy 649.7206 observers {'action_admitted': 1170, 'control_rejected': 0, 'no_funded_score': 0, 'no_processing_budget': 200, 'offered_options': 8985, 'rejected_controls': 9, 'scored_options': 8985} offered {'exploration': 2272, 'movement': 3594, 'resource': 779, 'rest': 2340} scored {'exploration': 2272, 'movement': 3594, 'resource': 779, 'rest': 2340}
+2026-11-06T10:23:39.1509249Z DEV full lives 12 censored 8 steps 1370 inactive 109 paid_energy 756.5394 observers {'action_admitted': 1261, 'control_rejected': 0, 'no_funded_score': 0, 'no_processing_budget': 109, 'offered_options': 10585, 'rejected_controls': 6, 'scored_options': 10585} offered {'exploration': 2486, 'movement': 3989, 'resource': 1588, 'rest': 2522} scored {'exploration': 2486, 'movement': 3989, 'resource': 1588, 'rest': 2522}
+
+P5c Python 3.12; job 127926707147
+2026-11-06T13:45:54.8550521Z 14927a1615431b0a402f6b64efa9e64a733ebafb
+2026-11-06T13:46:09.1486630Z PYTHONPATH=src python -m i3.lab.p5c_development --run-development > "$RUNNER_TEMP/p5c.json"
+2026-11-06T13:46:09.1488140Z assert data["status"]=="ENGINEERING_DEVELOPMENT_ONLY_NOT_HELDOUT_SCIENCE"
+2026-11-06T13:46:09.1488570Z assert len(data["receipts"])==48
+2026-11-06T13:46:09.1488967Z assert data["validation"]=="NOT_OPENED" and data["reserve"]=="LOCKED"
+2026-11-06T13:46:18.4347485Z DEV discard_both_bonus_terms censored 7 inactive 0 paid_energy 745.016 budget_failures 0
+2026-11-06T13:46:18.4348613Z DEV discard_curiosity_bonus censored 7 inactive 0 paid_energy 744.7836 budget_failures 0
+2026-11-06T13:46:18.4349721Z DEV discard_risk_penalty censored 12 inactive 20 paid_energy 864.1054 budget_failures 20
+2026-11-06T13:46:18.4350668Z DEV normal censored 11 inactive 7 paid_energy 858.2648 budget_failures 7
+2026-11-06T13:46:18.4352143Z PAIR discard_both_bonus_terms {'action_divergent_pairs': 12, 'component_divergent_pairs': 12, 'first_action_change': 1, 'first_score_change': 1, 'pairs': 12, 'score_divergent_pairs': 12}
+2026-11-06T13:46:18.4354186Z PAIR discard_curiosity_bonus {'action_divergent_pairs': 12, 'component_divergent_pairs': 12, 'first_action_change': 1, 'first_score_change': 1, 'pairs': 12, 'score_divergent_pairs': 12}
+2026-11-06T13:46:18.4356495Z PAIR discard_risk_penalty {'action_divergent_pairs': 8, 'component_divergent_pairs': 8, 'first_action_change': 9, 'first_score_change': 3, 'pairs': 12, 'score_divergent_pairs': 8}
+
+P5c Python 3.11; job 127926707546
+2026-11-06T13:45:55.8709709Z 14927a1615431b0a402f6b64efa9e64a733ebafb
+2026-11-06T13:46:06.9736101Z PYTHONPATH=src python -m i3.lab.p5c_development --run-development > "$RUNNER_TEMP/p5c.json"
+2026-11-06T13:46:06.9737685Z assert len(data["receipts"])==48
+2026-11-06T13:46:13.2083703Z DEV discard_both_bonus_terms censored 7 inactive 0 paid_energy 745.016 budget_failures 0
+2026-11-06T13:46:13.2084416Z DEV discard_curiosity_bonus censored 7 inactive 0 paid_energy 744.7836 budget_failures 0
+2026-11-06T13:46:13.2085091Z DEV discard_risk_penalty censored 12 inactive 20 paid_energy 864.1054 budget_failures 20
+2026-11-06T13:46:13.2085664Z DEV normal censored 11 inactive 7 paid_energy 858.2648 budget_failures 7
+2026-11-06T13:46:13.2086698Z PAIR discard_both_bonus_terms {'action_divergent_pairs': 12, 'component_divergent_pairs': 12, 'first_action_change': 1, 'first_score_change': 1, 'pairs': 12, 'score_divergent_pairs': 12}
+2026-11-06T13:46:13.2088115Z PAIR discard_curiosity_bonus {'action_divergent_pairs': 12, 'component_divergent_pairs': 12, 'first_action_change': 1, 'first_score_change': 1, 'pairs': 12, 'score_divergent_pairs': 12}
+2026-11-06T13:46:13.2089440Z PAIR discard_risk_penalty {'action_divergent_pairs': 8, 'component_divergent_pairs': 8, 'first_action_change': 9, 'first_score_change': 3, 'pairs': 12, 'score_divergent_pairs': 8}
