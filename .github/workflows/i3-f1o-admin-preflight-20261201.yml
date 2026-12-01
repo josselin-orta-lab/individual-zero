@@ -1,0 +1,23 @@
+name: I3 F1O administrative preflight (no exposure)
+on:
+  push:
+    branches: [audit/i3-f1o-admin-readonly-20261201]
+    paths: [.github/workflows/i3-f1o-admin-preflight-20261201.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'josselin-orta-lab/individual-zero' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: cbcec26b4347106b7ed06f19c850cb0825e10006
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify repository guards by GET only
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          F1L_PROTECTION_AUDIT_TOKEN: ${{ secrets.F1L_PROTECTION_AUDIT_TOKEN }}
+        run: python3 -m tools.stage8f1o_one_shot_reservation --readonly-admin
