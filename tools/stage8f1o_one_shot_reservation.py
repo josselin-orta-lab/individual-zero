@@ -27,7 +27,9 @@ ACK = "CONSUME_F1O_48_ROOTS_NO_SCIENTIFIC_RETRY"
 DEV_WORKFLOW = ".github/workflows/i3-stage8f1o-dev-native-cold.yml"
 SCIENCE_WORKFLOW = ".github/workflows/i3-stage8f1o-heldout-science-manual-once.yml"
 DEV_BRANCHES = {"feat/i3-stage8-f1o-one-shot-science-20261130",
-                "audit/i3-stage8-f1o-one-shot-second-dev-20261130"}
+                "audit/i3-stage8-f1o-one-shot-second-dev-20261130",
+                "feat/i3-f1o-admin-visibility-20261201",
+                "audit/i3-f1o-admin-visibility-second-20261201"}
 JOBS = {"static","native (A)","native (B)","cold (A)","cold (B)","verdict"}
 ROOT_IDS = list(F.ROOT_IDS)
 SEEDS = list(F.SEEDS)
@@ -135,7 +137,9 @@ def protection():
     for summary in rules:
         if summary.get("target")!="branch" or summary.get("enforcement")!="active":
             continue
-        d=api("GET","/rulesets/"+str(summary["id"]))
+        # GitHub omits bypass_actors for the default Actions token.
+        # Read details through the same GET-only audit credential used for immutability.
+        d=api("GET","/rulesets/"+str(summary["id"]),admin=True)
         names=d.get("conditions",{}).get("ref_name",{})
         kinds={x.get("type") for x in d.get("rules",[])}
         if (d.get("source_type")=="Repository" and d.get("target")=="branch"
