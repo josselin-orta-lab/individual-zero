@@ -39,7 +39,7 @@ jobs:
           PY
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: cbcec26b4347106b7ed06f19c850cb0825e10006
+          ref: 2216319c864b6393272e4d03163a8569634fd2ce
           fetch-depth: 0
           persist-credentials: false
       - name: Verify repository guards by GET only
