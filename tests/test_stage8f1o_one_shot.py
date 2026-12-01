@@ -39,7 +39,9 @@ class TestOneShot(unittest.TestCase):
         def api(method,path,**kwargs):
             self.assertEqual(method,"GET")
             if path.startswith("/rulesets?"): return [rule]
-            if path=="/rulesets/1": return rule
+            if path=="/rulesets/1":
+                self.assertTrue(kwargs["admin"])
+                return rule
             self.assertTrue(kwargs["admin"])
             return {"enabled":True}
         with patch.object(R,"api",side_effect=api):
@@ -49,6 +51,8 @@ class TestOneShot(unittest.TestCase):
                 old=rule[k];rule[k]=v
                 with self.assertRaises(R.ReservationError): R.protection()
                 rule[k]=old
+            del rule["bypass_actors"]
+            with self.assertRaises(R.ReservationError): R.protection()
 
     def test_atomic_claim_ambiguous_never_retries(self):
         ctx={"head_sha":"a"*40,"run_id":"99","rehearsal_ids":["1","2"]}

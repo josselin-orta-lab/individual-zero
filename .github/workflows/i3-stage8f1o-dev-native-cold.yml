@@ -17,7 +17,7 @@ permissions:
   contents: read
 jobs:
   static:
-    if: github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'feat/i3-stage8-f1o-paid-private-errors-dev-20261127' || github.head_ref == 'feat/i3-stage8-f1o-one-shot-science-20261130' || github.head_ref == 'audit/i3-stage8-f1o-one-shot-second-dev-20261130')
+    if: github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'feat/i3-stage8-f1o-paid-private-errors-dev-20261127' || github.head_ref == 'feat/i3-stage8-f1o-one-shot-science-20261130' || github.head_ref == 'audit/i3-stage8-f1o-one-shot-second-dev-20261130' || github.head_ref == 'feat/i3-f1o-admin-visibility-20261201' || github.head_ref == 'audit/i3-f1o-admin-visibility-second-20261201')
     runs-on: ubuntu-latest
     env:
       PYTHONPATH: 'src:.'
