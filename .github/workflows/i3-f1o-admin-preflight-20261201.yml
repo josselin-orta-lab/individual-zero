@@ -11,6 +11,32 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
+      - name: Diagnose visibility and immutable policy without printing credentials
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          F1L_PROTECTION_AUDIT_TOKEN: ${{ secrets.F1L_PROTECTION_AUDIT_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from urllib.request import Request, urlopen
+          from urllib.error import HTTPError
+          base = 'https://api.github.com/repos/josselin-orta-lab/individual-zero'
+          def check(token_name, path):
+              token = os.environ.get(token_name)
+              if not token:
+                  print(token_name, path, 'MISSING')
+                  return
+              req = Request(base + path, headers={'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2026-03-10'}, method='GET')
+              try:
+                  with urlopen(req, timeout=30) as response:
+                      data = json.load(response)
+                      print(token_name, path, response.status, {'bypass_field_visible': 'bypass_actors' in data, 'bypass_explicitly_empty': data.get('bypass_actors') == [], 'immutability_enabled': data.get('enabled') is True})
+              except HTTPError as exc:
+                  print(token_name, path, exc.code)
+          check('GITHUB_TOKEN', '/rulesets/28507654')
+          check('F1L_PROTECTION_AUDIT_TOKEN', '/rulesets/28507654')
+          check('F1L_PROTECTION_AUDIT_TOKEN', '/immutable-releases')
+          PY
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: cbcec26b4347106b7ed06f19c850cb0825e10006
