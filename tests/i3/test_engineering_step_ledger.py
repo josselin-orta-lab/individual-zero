@@ -6,8 +6,10 @@ from pathlib import Path
 import sqlite3
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from i3.runtime.birth_reservation import make_reservation, reserve
+from i3.runtime import engineering_step_ledger as ledger
 from i3.runtime.engineering_step_ledger import (
     DB_NAME, INTENT_SCHEMA, RECEIPT_SCHEMA, initialize, inspect, prepare, seal,
 )
@@ -88,6 +90,34 @@ class LedgerTest(unittest.TestCase):
         self.assertNotIn("seal_token", str(recovered))
         with closing(sqlite3.connect(self.root / DB_NAME)) as con:
             self.assertIsNone(con.execute("SELECT seal_token_hash FROM steps").fetchone()[0])
+
+    def test_canonical_unicode_and_numeric_records_keep_existing_wire_hash(self):
+        for param in (None, 'é/雪☃"\\\n', "\x00"):
+            for seq in (1, 10, 100):
+                with self.subTest(param=param, seq=seq):
+                    prior = "a" * 64
+                    before = [95, 85.0, 75.0, 65.0, 55.0]
+                    intent = dict(self.intent(step=seq, before=before), param=param)
+                    receipt = dict(self.receipt(step=seq), param=param)
+                    receipt["decision_paid"]["energy"] = -0.0
+                    it, rec = ledger._json(intent), ledger._json(receipt)
+                    checked = ledger._intent(ledger._parse(it), seq, before)
+                    ledger._receipt(ledger._parse(rec), seq, checked, 100)
+                    self.assertEqual(
+                        ledger._digest_validated_canonical_step(seq, prior, it, rec),
+                        ledger._digest({"schema": ledger.SCHEMA, "previous": prior,
+                                        "sequence": seq, "intent": checked,
+                                        "receipt": receipt}),
+                    )
+
+    def test_noncanonical_record_never_reaches_hash(self):
+        self.seal(self.prepared(), self.receipt())
+        with closing(sqlite3.connect(self.root / DB_NAME)) as con, con:
+            con.execute("UPDATE steps SET receipt_json = ' ' || receipt_json")
+        with patch.object(ledger, "_digest_validated_canonical_step") as digest:
+            with self.assertRaisesRegex(PermissionError, "noncanonical ledger"):
+                inspect(self.root, self.claim)
+            digest.assert_not_called()
 
     def test_reject_stale_writer_wrong_body_and_stop_at_horizon(self):
         p = self.prepared()

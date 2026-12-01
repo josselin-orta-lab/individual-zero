@@ -186,6 +186,22 @@ def _parse(text: str) -> object:
     return data
 
 
+_ENCODED_STEP_SCHEMA = _json(SCHEMA)
+
+
+def _digest_validated_canonical_step(seq: int, prev: str,
+                                     intent_json: str, receipt_json: str) -> str:
+    """Hash the unchanged v2 event encoding after canonical and semantic checks.
+
+    The subrecords must have passed _parse, _intent and _receipt. The caller
+    has already validated seq and linked prev to a verified SHA-256 head.
+    """
+    wire = (f'{{"intent":{intent_json},"previous":"{prev}",'
+            f'"receipt":{receipt_json},"schema":{_ENCODED_STEP_SCHEMA},'
+            f'"sequence":{seq}}}')
+    return sha256(wire.encode("utf-8")).hexdigest()
+
+
 def _read(conn, *, allow_prepared: bool = False) -> dict:
     _check_schema(conn, create=False)
     rows = conn.execute("SELECT id,identity,birth_index,horizon,initial_body,"
@@ -227,8 +243,9 @@ def _read(conn, *, allow_prepared: bool = False) -> dict:
                 or seal_token_hash is not None):
             raise PermissionError("unsealed step occurs before committed step")
         receipt = _receipt(_parse(rec), seq, intent, horizon)
-        computed = _digest({"schema": SCHEMA, "previous": prev,
-                            "sequence": seq, "intent": intent, "receipt": receipt})
+        # _intent only copies the already-decoded JSON list; it does not
+        # transform its values. _receipt returns the validated input unchanged.
+        computed = _digest_validated_canonical_step(seq, prev, it, rec)
         if entry_head != computed:
             raise PermissionError("altered sealed step digest")
         committed.append({"seq": seq, "intent": intent, "receipt": receipt,
