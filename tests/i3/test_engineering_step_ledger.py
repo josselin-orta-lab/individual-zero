@@ -91,6 +91,49 @@ class LedgerTest(unittest.TestCase):
         with closing(sqlite3.connect(self.root / DB_NAME)) as con:
             self.assertIsNone(con.execute("SELECT seal_token_hash FROM steps").fetchone()[0])
 
+    def test_readonly_views_keep_one_snapshot_across_a_concurrent_seal(self):
+        for reader in (inspect, ledger.inspect_pending):
+            with self.subTest(reader=reader.__name__):
+                # Isolate each case and seal after the reader selects its
+                # header, but before it selects any step rows.
+                with tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    reserve(root, self.claim)
+                    state = initialize(root, self.claim, horizon=2,
+                                       initial_body=self.initial)
+                    pending = prepare(root, self.claim,
+                                      expected_head=state["head_sha256"],
+                                      intent=self.intent())
+                    original_parse = ledger._parse
+                    published = []
+
+                    def seal_between_selects(value):
+                        if not published:
+                            with patch.object(ledger, "_parse", original_parse):
+                                published.append(seal(
+                                    root, self.claim,
+                                    expected_head=pending["prior_head_sha256"],
+                                    seal_token=pending["seal_token"],
+                                    receipt=self.receipt()))
+                        return original_parse(value)
+
+                    with patch.object(ledger, "_parse", seal_between_selects):
+                        if reader is inspect:
+                            with self.assertRaisesRegex(
+                                    PermissionError, "uncertain prepared motor"):
+                                reader(root, self.claim)
+                        else:
+                            view = reader(root, self.claim)
+                            self.assertEqual(view["sequence"], 0)
+                            self.assertEqual(view["prepared"]["seq"], 1)
+                            self.assertEqual(view["head_sha256"], state["head_sha256"])
+                    self.assertEqual(len(published), 1)
+                    current = inspect(root, self.claim)
+                    self.assertEqual(current["sequence"], 1)
+                    self.assertIsNone(current["prepared"])
+                    self.assertEqual(current["head_sha256"],
+                                     published[0]["head_sha256"])
+
     def test_canonical_unicode_and_numeric_records_keep_existing_wire_hash(self):
         for param in (None, 'é/雪☃"\\\n', "\x00"):
             for seq in (1, 10, 100):

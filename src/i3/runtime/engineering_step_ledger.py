@@ -345,6 +345,9 @@ def inspect(directory: Path, claim: Reservation) -> dict:
     _check_claim(directory, claim)
     try:
         with closing(_connection(directory, mode="ro")) as conn:
+            # One WAL read snapshot for the header and the full step chain.
+            # With autocommit, the separate SELECTs can straddle a seal.
+            conn.execute("BEGIN")
             view = _read(conn)
     except (sqlite3.DatabaseError, ValueError, TypeError,
             json.JSONDecodeError) as exc:
@@ -362,6 +365,8 @@ def inspect_pending(directory: Path, claim: Reservation) -> dict:
     _check_claim(directory, claim)
     try:
         with closing(_connection(directory, mode="ro")) as conn:
+            # Pending inspection needs the same snapshot isolation as inspect().
+            conn.execute("BEGIN")
             view = _read(conn, allow_prepared=True)
     except (sqlite3.DatabaseError, ValueError, TypeError,
             json.JSONDecodeError) as exc:
