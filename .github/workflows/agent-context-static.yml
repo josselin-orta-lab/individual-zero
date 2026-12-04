@@ -16,6 +16,7 @@ on:
       - 'src/i3/AGENTS.md'
       - 'src/i3/AGENTS_HISTORY_2026-11-16.md'
       - 'src/i3/docs/STATUS.md'
+      - 'src/i3/docs/FINALIZATION_MATRIX.md'
       - 'src/i3/docs/STATUS_HISTORY_2026-11-16.md'
       - 'src/i3/docs/README.md'
       - 'src/i3/docs/README_HISTORY_2026-11-16.md'
