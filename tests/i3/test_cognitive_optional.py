@@ -1,9 +1,10 @@
-"""Local accounting tests, no World, born agent, or choice claim."""
+"""Accounting and synthetic World settlement tests; no born agent or choice claim."""
 import unittest
 
 from i3.modules.body import BodyLaws, CognitiveBudget, CognitiveWork, debit_cognition
 from i3.modules.cognitive_optional import OptionalStatus, offer_fixed_measurement
 from i3.modules.cognitive_quote import can_afford_additional_work
+from i3.modules.world import World, WorldSpec
 
 
 class OptionalMeasurementTests(unittest.TestCase):
@@ -91,3 +92,53 @@ class OptionalMeasurementTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             offer_fixed_measurement(b, self.work, request=lambda *_: 1, measure=self.forbidden)
         self.assertEqual(b.work, self.eval_work)
+
+
+class OptionalWorldSettlementTests(unittest.TestCase):
+    """Call the accounting boundary directly, not a born individual's policy."""
+
+    measurement = CognitiveWork(simulated_steps=2, memory_items=4)
+
+    @staticmethod
+    def world():
+        return World(WorldSpec(
+            "optional-settlement-fixture", 3, 3, (1, 1),
+            (70.0, 60.0, 60.0, 90.0, 80.0),
+        ))
+
+    def test_equal_funded_work_commits_identically_for_different_values(self):
+        receipts = []
+        values = []
+        for fixed_result in (False, True):
+            world = self.world()
+            allowance = CognitiveBudget(world.body, world.laws)
+            calls = []
+            def measure():
+                calls.append(allowance.work)
+                return fixed_result
+            result = offer_fixed_measurement(
+                allowance, self.measurement, request=lambda *_: True, measure=measure,
+            )
+            self.assertIs(result.status, OptionalStatus.MEASURED)
+            self.assertEqual(calls, [CognitiveWork(cycles=1, simulated_steps=2, memory_items=4)])
+            values.append(result.value)
+            # Same null motor only to isolate the software cost boundary.
+            receipts.append(world.step(None, None, allowance.work))
+        self.assertEqual(values, [False, True])
+        self.assertEqual(receipts[0], receipts[1])
+        energy = receipts[0]["cognitive_accounting"]["energy"]
+        self.assertGreater(energy["paid"], 0.02)
+        self.assertEqual(energy["unpaid"], 0.0)
+
+    def test_rejected_motor_does_not_commit_reserved_work(self):
+        world = self.world()
+        allowance = CognitiveBudget(world.body, world.laws)
+        result = offer_fixed_measurement(
+            allowance, self.measurement, request=lambda *_: True, measure=lambda: False,
+        )
+        self.assertIs(result.status, OptionalStatus.MEASURED)
+        before = (world.t, world.pos, world.capture())
+        with self.assertRaisesRegex(ValueError, "no water here"):
+            world.step("boire", None, allowance.work)
+        self.assertEqual((world.t, world.pos, world.capture()), before)
+        self.assertGreater(allowance.work.simulated_steps, 0)
