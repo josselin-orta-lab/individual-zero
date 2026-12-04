@@ -17,6 +17,54 @@ from i3.runtime.life import run_life
 
 
 class AllowanceTests(unittest.TestCase):
+    def test_affordability_is_not_a_reservation(self):
+        budget = CognitiveBudget((.04, 50., 50., 100., .10), BodyLaws())
+        evaluation = CognitiveWork(cycles=1)
+        optional = CognitiveWork(cycles=1)
+        budget.spend(evaluation)
+        before = (budget.work, budget.remaining)
+        self.assertTrue(budget.can_spend(optional))
+        self.assertTrue(budget.can_spend(optional))
+        self.assertEqual((budget.work, budget.remaining), before)
+        budget.spend(CognitiveWork(cycles=1))
+        self.assertFalse(budget.can_spend(optional))
+        with self.assertRaises(CognitiveFundingError):
+            budget.spend(optional)
+
+    def test_quote_matches_strict_debit_after_mixed_work(self):
+        laws = BodyLaws()
+        earlier = CognitiveWork(cycles=1, memory_items=9)
+        optional = CognitiveWork(simulated_steps=2, replays=1)
+        total = CognitiveWork(cycles=1, simulated_steps=2, memory_items=9, replays=1)
+        price_e, price_v = cognitive_cost(laws, total)
+        cases = ((price_e, price_v, True), (price_e - .0001, price_v, False),
+                 (price_e, price_v - .0001, False))
+        for energy, vigilance, funded in cases:
+            with self.subTest(energy=energy, vigilance=vigilance):
+                budget = CognitiveBudget((energy, 50., 50., 100., vigilance), laws)
+                budget.spend(earlier)
+                before = (budget.work, budget.remaining)
+                self.assertEqual(budget.can_spend(optional), funded)
+                self.assertEqual((budget.work, budget.remaining), before)
+                self.assertEqual(budget.try_spend(optional), funded)
+                if funded:
+                    self.assertEqual(budget.work, total)
+                    after, _ = debit_cognition(budget.body, laws, total)
+                    self.assertEqual(budget.remaining, after)
+                else:
+                    self.assertEqual((budget.work, budget.remaining), before)
+
+    def test_quote_does_not_hide_invalid_work(self):
+        budget = CognitiveBudget((50.,)*5, BodyLaws())
+        for check in (budget.can_spend, budget.try_spend):
+            with self.subTest(check=check.__name__):
+                with self.assertRaises(TypeError):
+                    check("not a CognitiveWork")
+                with self.assertRaisesRegex(ValueError, "not finite"):
+                    check(CognitiveWork(cycles=10**1000))
+        self.assertEqual(budget.work, CognitiveWork())
+        self.assertEqual(budget.remaining, budget.body)
+
     def test_exact_boundary_can_be_paid_once(self):
         budget = CognitiveBudget((.02, 50., 50., 100., .05), BodyLaws())
         budget.spend(CognitiveWork(cycles=1))
