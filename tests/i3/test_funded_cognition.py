@@ -9,6 +9,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'src'))
 from i3.modules.body import (BodyLaws, CognitiveBudget, CognitiveFundingError,
                             CognitiveWork, cognitive_cost, debit_cognition, transition)
+from i3.modules.cognitive_quote import can_afford_additional_work
 from i3.modules.genome import midpoint, generation_zero
 from i3.modules.mind import Mind
 from i3.modules.world import World
@@ -23,11 +24,11 @@ class AllowanceTests(unittest.TestCase):
         optional = CognitiveWork(cycles=1)
         budget.spend(evaluation)
         before = (budget.work, budget.remaining)
-        self.assertTrue(budget.can_spend(optional))
-        self.assertTrue(budget.can_spend(optional))
+        self.assertTrue(can_afford_additional_work(budget, optional))
+        self.assertTrue(can_afford_additional_work(budget, optional))
         self.assertEqual((budget.work, budget.remaining), before)
         budget.spend(CognitiveWork(cycles=1))
-        self.assertFalse(budget.can_spend(optional))
+        self.assertFalse(can_afford_additional_work(budget, optional))
         with self.assertRaises(CognitiveFundingError):
             budget.spend(optional)
 
@@ -44,7 +45,7 @@ class AllowanceTests(unittest.TestCase):
                 budget = CognitiveBudget((energy, 50., 50., 100., vigilance), laws)
                 budget.spend(earlier)
                 before = (budget.work, budget.remaining)
-                self.assertEqual(budget.can_spend(optional), funded)
+                self.assertEqual(can_afford_additional_work(budget, optional), funded)
                 self.assertEqual((budget.work, budget.remaining), before)
                 self.assertEqual(budget.try_spend(optional), funded)
                 if funded:
@@ -56,7 +57,7 @@ class AllowanceTests(unittest.TestCase):
 
     def test_quote_does_not_hide_invalid_work(self):
         budget = CognitiveBudget((50.,)*5, BodyLaws())
-        for check in (budget.can_spend, budget.try_spend):
+        for check in (lambda w: can_afford_additional_work(budget, w), budget.try_spend):
             with self.subTest(check=check.__name__):
                 with self.assertRaises(TypeError):
                     check("not a CognitiveWork")

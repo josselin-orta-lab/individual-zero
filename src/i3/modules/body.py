@@ -143,7 +143,7 @@ class CognitiveBudget:
         self.work = CognitiveWork()
         self.remaining = self.body
 
-    def _checked_bill(self, work: CognitiveWork):
+    def try_spend(self, work: CognitiveWork) -> bool:
         if not isinstance(work, CognitiveWork):
             raise TypeError("CognitiveWork required")
         total = CognitiveWork(*(getattr(self.work, k) + getattr(work, k)
@@ -151,23 +151,8 @@ class CognitiveBudget:
         try:
             remaining, _ = debit_cognition(self.body, self.laws, total)
         except CognitiveFundingError:
-            return None
-        return total, remaining
-
-    def can_spend(self, work: CognitiveWork) -> bool:
-        """Check the current cumulative bill without reserving any work.
-
-        This is accounting, not an authorization, a cognitive result, or a
-        decision to buy. A mind using the check must pay for its evaluation
-        separately and still call spend before executing any new work.
-        """
-        return self._checked_bill(work) is not None
-
-    def try_spend(self, work: CognitiveWork) -> bool:
-        bill = self._checked_bill(work)
-        if bill is None:
             return False
-        self.work, self.remaining = bill
+        self.work, self.remaining = total, remaining
         return True
 
     def spend(self, work: CognitiveWork) -> None:
