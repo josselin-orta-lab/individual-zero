@@ -266,12 +266,16 @@ class NativeEngineeringSession:
         if (world.t != view["sequence"]
                 or list(world.body) != view["last_body"]):
             raise PermissionError("reconstructed native state differs from custody")
-        # No restore fallback or source-independent lineage import.
+        # Verify the same sealed head that was replayed, not just whichever
+        # head the ledger and witness agree on after detached reconstruction.
+        latest = inspect(directory, claim)
+        if latest["head_sha256"] != view["head_sha256"]:
+            raise PermissionError("sealed head changed during reconstruction")
         if witness_directory is not None:
-            # Revalidate after deterministic replay, before new motor authority.
-            witness.verify(witness_directory, directory, claim)
+            witness.verify(witness_directory, directory, claim, latest)
         if remote_witness is not None:
-            remote_witness.verify(claim, inspect(directory, claim))
+            remote_witness.verify(claim, latest)
+        # step() independently rechecks custody and prepares with CAS.
         return cls(directory, claim, horizon=view["horizon"],
                    world=world, mind=mind, head=view["head_sha256"],
                    witness_directory=witness_directory,

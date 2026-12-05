@@ -235,6 +235,52 @@ print(json.dumps(reconstructed.step(),sort_keys=True))
         with self.assertRaises(PermissionError):
             original.step()  # stale owner cannot commit another motor
 
+    def _assert_reconstruct_rejects_advancing_head(self, writer):
+        root, claim = writer.directory, writer.claim
+        writer.step()
+        initial = inspect_steps(root, claim)
+        original_capture = World.capture
+        advanced = []
+        options = dict(genome=self.genome, spec=self.spec,
+                       witness_directory=writer.witness_directory,
+                       remote_witness=writer.remote_witness)
+
+        def capture(world):
+            # Advance another session at a deterministic boundary during
+            # detached replay, without sleeps or retries.
+            if world is not writer.world and not advanced:
+                advanced.append(writer.step())
+            return original_capture(world)
+
+        with patch.object(World, "capture", capture):
+            with self.assertRaisesRegex(PermissionError, "head changed during reconstruction"):
+                NativeEngineeringSession.reconstruct(root, claim, **options)
+        self.assertEqual(len(advanced), 1)
+        latest = inspect_steps(root, claim)
+        self.assertEqual(latest["sequence"], initial["sequence"] + 1)
+        self.assertEqual(latest["head_sha256"], advanced[0]["head_sha256"])
+        self.assertEqual(latest["events"][:1], initial["events"])
+        self.assertEqual(latest["terminal"], "OPEN")
+        stable = NativeEngineeringSession.reconstruct(root, claim, **options)
+        self.assertEqual(stable.head, latest["head_sha256"])
+        self.assertEqual(stable.world.t, latest["sequence"])
+
+    def test_reconstruct_rejects_head_advanced_during_detached_replay(self):
+        for anchored in (False, True):
+            with self.subTest(anchored=anchored), tempfile.TemporaryDirectory() as work:
+                root = Path(work) / "ledger"
+                root.mkdir()
+                anchor = Path(work) / "anchor" if anchored else None
+                if anchor is not None:
+                    anchor.mkdir()
+                self._assert_reconstruct_rejects_advancing_head(
+                    self.begin(root=root, horizon=4, witness_dir=anchor))
+
+    def test_remote_reconstruct_rejects_head_advanced_during_detached_replay(self):
+        with self.remote_authority() as (remote, _, _, _):
+            self._assert_reconstruct_rejects_advancing_head(
+                self.begin(horizon=4, remote=remote))
+
     def test_uncertain_or_terminal_history_is_never_reconstructed(self):
         session = self.begin(horizon=2)
         with patch.object(World, "step", side_effect=RuntimeError("crash after prepare")):
