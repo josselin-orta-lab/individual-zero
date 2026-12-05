@@ -52,6 +52,30 @@ def verify_first_person_chains(life: dict) -> None:
     actions, body, position and work. The unchained diagnostic info field
     remains original-gzip protected, but is not covered by native trace_head.
     """
+    _verify_chains(life)
+
+
+def native_step_heads(life: dict, *, expected_native_head: str) -> tuple[str, ...]:
+    """Recover paid-step heads from a verified complete native trace.
+
+    Supply the terminal head independently for the assigned original. This
+    checks the named export, not source authentication, event time or info.
+    """
+    if (type(life) is not dict or type(expected_native_head) is not str
+            or re.fullmatch(r"[0-9a-f]{64}", expected_native_head) is None
+            or life.get("evidence_head") != expected_native_head):
+        raise ValueError("native terminal head does not match external reference")
+    manifest = life.get("manifest")
+    if type(manifest) is not dict or _digest_canonical(manifest) != life.get("manifest_id"):
+        raise ValueError("native manifest digest mismatch")
+    if type(life.get("steps_lived")) is not int or life["steps_lived"] < 1:
+        raise ValueError("complete nonempty native trace required")
+    heads: list[str] = []
+    _verify_chains(life, step_heads=heads)
+    return tuple(heads)
+
+
+def _verify_chains(life: dict, *, step_heads: list[str] | None = None) -> None:
     trace = life.get("trace")
     if (type(trace) is not list or
             type(life.get("genome")) is not str or
@@ -83,6 +107,8 @@ def verify_first_person_chains(life: dict) -> None:
             "accounting": step["cognitive_accounting"],
             "funding_phases": step["funding_phases"],
         })
+        if step_heads is not None:
+            step_heads.append(evidence_head)
     # The native engine extends evidence_head with a FINAL terminal/funding
     # digest after the last physically applied step.
     evidence_head = _digest_canonical({
