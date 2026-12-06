@@ -31,6 +31,7 @@ from i3.runtime.engineering_step_ledger import (
     initialize, inspect, prepare, seal,
 )
 from i3.runtime import engineering_rollback_witness as witness
+from i3.runtime.engineering_perception import project_retained_perception
 from i3.runtime.engineering_remote_witness import RemoteEngineeringWitness
 from i3.runtime.provenance import digest, source_snapshot, world_snapshot
 
@@ -101,28 +102,39 @@ def make_engineering_claim(*, birth_index: int, genome: dict,
                             genome_sha256=genome_digest(genome))
 
 
-def _native_decide(world: World, mind: Mind):
+def _native_decide(world: World, mind: Mind, *, observation=None):
     """Reproduce the original P1.3 decision from first-person capture only."""
     capture = world.capture()
     budget = CognitiveBudget(world.body, world.laws)
-    action, param, work, _info = mind.decide(capture, budget)
+    action, param, work, info = mind.decide(capture, budget)
     if work != budget.work:
         raise ValueError("Mind decision work differs from the native allowance")
     intent = {"schema": INTENT_SCHEMA, "tick_before": world.t,
               "body_before": list(world.body), "action": action, "param": param,
               "decision_work": {name: getattr(work, name)
                   for name in ("cycles", "simulated_steps", "memory_items", "replays")}}
+    if observation is not None:
+        try:
+            observation["retained"] = project_retained_perception(mind, info)
+        except Exception:
+            observation["error"] = "DECISION_OBSERVATION_FAILED"
     return action, param, work, intent
 
 
 def _native_outcome(world: World, mind: Mind, action, param,
-                    work: CognitiveWork) -> dict:
+                    work: CognitiveWork, *, observation=None) -> dict:
     """Apply exactly one native motor plus the already prepaid learning path.
 
     Only the caller that has durably PREPARED an intent may use this as a
     *new* action. Read-only reconstruction replays it on a detached World.
     """
     outcome = world.step(action, param, work)
+    if observation is not None and "error" not in observation:
+        try:
+            observation["decision_accounting"] = {
+                k: dict(outcome["cognitive_accounting"][k]) for k in ("energy", "vigilance")}
+        except Exception:
+            observation["error"] = "ACCOUNTING_OBSERVATION_FAILED"
     motor_body = list(outcome["body"])
     paid_learning = {"energy": 0.0, "vigilance": 0.0}
     if not outcome["dead"] and mind.last is not None:
@@ -287,6 +299,21 @@ class NativeEngineeringSession:
         Any exception irrevocably stops this process-local attempt; only an
         entirely sealed, independently verified chain may be reconstructed.
         """
+        return self._step()
+
+    def step_with_perception(self) -> tuple[dict, dict]:
+        """Run one engineering step and return detached evidence only after seal.
+
+        An observation fault is neither a failed native step nor unpaid
+        perception. No user callback runs before or after the paid motor.
+        """
+        observation = {}
+        event = self._step(observation=observation)
+        if "error" in observation:
+            observation = {"error": observation["error"]}
+        return event, observation
+
+    def _step(self, *, observation=None) -> dict:
         if self._stopped:
             raise PermissionError("failed or terminal native engineering session")
         try:
@@ -315,7 +342,8 @@ class NativeEngineeringSession:
                 # or unpaid learned value before the first sealed receipt.
                 raise PermissionError(
                     "unsealed native genesis state changed before first motor")
-            action, param, work, intent = _native_decide(self.world, self.mind)
+            action, param, work, intent = _native_decide(self.world, self.mind,
+                                                       observation=observation)
             prepared = prepare(self.directory, self.claim,
                                expected_head=self.head, intent=intent)
             if self.witness_directory is not None:
@@ -327,7 +355,8 @@ class NativeEngineeringSession:
                 self.remote_witness.prepared(self.directory, self.claim,
                                              previous_ledger=view, intent=intent)
             # The sole *new* World.step happens after durable PREPARED in both stores.
-            receipt = _native_outcome(self.world, self.mind, action, param, work)
+            receipt = _native_outcome(self.world, self.mind, action, param, work,
+                                      observation=observation)
             sealed = seal(self.directory, self.claim,
                           expected_head=prepared["prior_head_sha256"],
                           seal_token=prepared["seal_token"], receipt=receipt)
