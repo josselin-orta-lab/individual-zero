@@ -133,20 +133,43 @@ def inspect(directory: Path, birth_index: int) -> dict:
                                "WHERE birth_index=?", (birth_index,)).fetchone()
             if row is None:
                 raise PermissionError("unreserved I3 engineering birth slot")
-            data = json.loads(row[0])
-            if (type(data) is not dict or data.get("schema") != SCHEMA
-                    or data.get("scope") != "I3_ENGINEERING_ONLY_NOT_BORN"
-                    or data.get("birth_index") != birth_index):
-                raise PermissionError("invalid I3 reservation record")
-            verified = make_reservation(
-                birth_index=data["birth_index"], life_seed=data["life_seed"],
-                source_sha256=data["source_sha256"],
-                world_sha256=data["world_sha256"],
-                genome_sha256=data["genome_sha256"])
-            if verified.payload() != data or verified.identity_sha256 != row[1]:
-                raise PermissionError("I3 reservation digest mismatch")
-            return {**data, "identity_sha256": row[1],
-                    "status": "RESERVED_NOT_BORN", "durable_m11": False,
-                    "scientific_world_authorized": False}
+            return _validated_receipt(birth_index, *row)
     except (sqlite3.DatabaseError, KeyError, ValueError, TypeError) as exc:
         raise PermissionError("I3 engineering reservation invalid/corrupt") from exc
+
+
+def _validated_receipt(birth_index: int, payload: str, identity: str) -> dict:
+    data = json.loads(payload)
+    if (type(data) is not dict or data.get("schema") != SCHEMA
+            or data.get("scope") != "I3_ENGINEERING_ONLY_NOT_BORN"
+            or data.get("birth_index") != birth_index):
+        raise PermissionError("invalid I3 reservation record")
+    verified = make_reservation(
+        birth_index=data["birth_index"], life_seed=data["life_seed"],
+        source_sha256=data["source_sha256"], world_sha256=data["world_sha256"],
+        genome_sha256=data["genome_sha256"])
+    if verified.payload() != data or verified.identity_sha256 != identity:
+        raise PermissionError("I3 reservation digest mismatch")
+    return {**data, "identity_sha256": identity, "status": "RESERVED_NOT_BORN",
+            "durable_m11": False, "scientific_world_authorized": False}
+
+
+def inspect_local_inventory(directory: Path) -> tuple[dict, ...]:
+    """Read all validated receipts in one local snapshot, not global authority.
+
+    Missing or corrupt evidence is an error, not empty coverage. A receipt proves
+    slot consumption in the inspected store, not successful genesis. Duplicate
+    life seeds on distinct existing indices are presented as stored.
+    """
+    db = _path(Path(directory))
+    if not db.is_file():
+        raise PermissionError("no reservation database")
+    try:
+        with closing(sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True)) as conn:
+            conn.execute("BEGIN")
+            _check_database(conn, create=False)
+            return tuple(_validated_receipt(*row) for row in conn.execute(
+                "SELECT birth_index, payload, identity_sha256 FROM reservations "
+                "ORDER BY birth_index"))
+    except (sqlite3.DatabaseError, KeyError, ValueError, TypeError) as exc:
+        raise PermissionError("I3 engineering reservation inventory invalid/corrupt") from exc
