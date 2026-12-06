@@ -91,6 +91,63 @@ class NativeEngineeringStepTests(unittest.TestCase):
         self.assertEqual(events[-1]["terminal"],
                          "DEAD" if control["terminal"] == "dead" else "CENSORED")
 
+    def test_engineering_observation_is_neutral_and_paid(self):
+        from i3.lab.perception_frame_evidence import prepare, settle
+
+        self.seed = 981672544
+        (self.root / "observed").mkdir()
+        (self.root / "control").mkdir()
+        observed = self.begin(index=601, root=self.root / "observed", horizon=4)
+        control = self.begin(index=602, root=self.root / "control", horizon=4)
+        for t in range(4):
+            expected_here = observed.world.capture()["here"][0]
+            before = observed.mind.pos
+            event, obs = observed.step_with_perception()
+            plain = control.step()
+            for field in ("pos", "action", "param", "sequence", "receipt", "terminal"):
+                self.assertEqual(event[field], plain[field])
+            self.assertNotIn("retained", event["receipt"])
+            retained = obs["retained"]
+            self.assertEqual(retained.origin, before)
+            frame = prepare(epoch=t + 1, tick_before=t, origin=before,
+                            processed=True, encoded=dict(retained.cells))
+            self.assertIs(dict(frame.cells)[before], expected_here)
+            paid = settle(frame, committed_tick=event["sequence"],
+                          decision_accounting=obs["decision_accounting"]).decision_paid
+            self.assertEqual(paid, tuple(event["receipt"]["decision_paid"][k]
+                                         for k in ("energy", "vigilance")))
+            self.assertTrue(all(amount > 0 for amount in paid))
+        self.assertEqual(event["terminal"], "CENSORED")
+        with self.assertRaises(PermissionError):
+            observed.step_with_perception()
+
+    def test_processing_denial_exports_no_previous_cells_or_debit(self):
+        spec = replace(self.spec, body=(0.04, *self.spec.body[1:]))
+        self.seed = 981672545
+        session = self.begin(index=604, spec=spec, horizon=1)
+        event, obs = session.step_with_perception()
+        self.assertIsNone(obs["retained"].cells)
+        self.assertEqual(event["receipt"]["decision_paid"], {"energy": 0.0, "vigilance": 0.0})
+        self.assertTrue(all(amount == 0 for channel in obs["decision_accounting"].values()
+                            for amount in channel.values()))
+
+    def test_observer_fault_is_distinct_from_failed_native_commit(self):
+        session = self.begin(index=603, horizon=3)
+        with patch("i3.runtime.native_engineering_session.project_retained_perception",
+                   side_effect=ValueError("injected observation failure")):
+            event, obs = session.step_with_perception()
+        self.assertEqual(obs, {"error": "DECISION_OBSERVATION_FAILED"})
+        self.assertEqual(inspect_steps(self.root, session.claim)["head_sha256"],
+                         event["head_sha256"])
+        self.assertEqual(event["sequence"], 1)
+        with patch.object(World, "step", side_effect=RuntimeError("injected motor failure")):
+            with self.assertRaisesRegex(RuntimeError, "injected motor"):
+                session.step_with_perception()
+        with self.assertRaisesRegex(PermissionError, "uncertain prepared motor"):
+            inspect_steps(self.root, session.claim)
+        with self.assertRaises(PermissionError):
+            session.step_with_perception()
+
     def test_prepared_interrupted_motor_cannot_replay(self):
         session = self.begin(horizon=2)
         with patch.object(World, "step", side_effect=RuntimeError("injected motor failure")):
