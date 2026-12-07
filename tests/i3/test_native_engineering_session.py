@@ -8,6 +8,8 @@ import subprocess
 import socket
 import time
 from contextlib import contextmanager, closing
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier, Event, current_thread
 import sys
 import tempfile
 import unittest
@@ -21,6 +23,7 @@ from i3.runtime.engineering_step_ledger import (
     inspect as inspect_steps, DB_NAME as STEP_DB_NAME, REMOTE_MODE,
 )
 from i3.runtime import engineering_rollback_witness as witness
+from i3.runtime import native_engineering_session as native
 from i3.runtime.engineering_remote_witness import RemoteEngineeringWitness
 from i3.runtime.life import run_life
 from i3.runtime.native_engineering_session import (
@@ -291,6 +294,83 @@ print(json.dumps(reconstructed.step(),sort_keys=True))
         self.assertEqual(inspect_steps(self.root, original.claim)["sequence"], 2)
         with self.assertRaises(PermissionError):
             original.step()  # stale owner cannot commit another motor
+
+    def test_two_native_writers_share_one_prepared_motor(self):
+        for hold_before_seal in (True, False):
+            with self.subTest(hold_before_seal=hold_before_seal):
+                root = self.root / str(hold_before_seal)
+                root.mkdir()
+                writer = self.begin(root=root, horizon=3)
+                competitor = NativeEngineeringSession.reconstruct(
+                    root, writer.claim, genome=self.genome, spec=self.spec)
+                before = inspect_steps(root, writer.claim)
+                self.assertEqual(writer.head, competitor.head)
+                self.assertEqual(before["sequence"], 0)
+
+                rendezvous = Barrier(2, timeout=5)
+                motor_entered, writer_finished, competitor_checked = Event(), Event(), Event()
+                native_prepare, native_step = native.prepare, World.step
+                prepare_attempts, committed_preparations, motors = [], [], []
+
+                def prepare(*args, **kwargs):
+                    # Label the worker, not the native intent (which must be identical).
+                    label = ("writer" if current_thread().name.startswith("winner")
+                             else "competitor")
+                    prepare_attempts.append((label, kwargs["expected_head"], kwargs["intent"]))
+                    rendezvous.wait()
+                    try:
+                        if label == "competitor":
+                            ready = motor_entered if hold_before_seal else writer_finished
+                            if not ready.wait(5):
+                                raise AssertionError("winner did not reach expected phase")
+                        result = native_prepare(*args, **kwargs)
+                        committed_preparations.append(label)
+                        return result
+                    finally:
+                        if label == "competitor":
+                            competitor_checked.set()
+
+                def world_step(world, *args, **kwargs):
+                    motors.append(world)
+                    if world is writer.world:
+                        motor_entered.set()
+                        if hold_before_seal and not competitor_checked.wait(5):
+                            raise AssertionError("competitor did not check PREPARED")
+                    return native_step(world, *args, **kwargs)
+
+                def run_writer():
+                    try:
+                        return writer.step()
+                    finally:
+                        writer_finished.set()
+
+                with (patch.object(native, "prepare", prepare),
+                      patch.object(World, "step", world_step),
+                      ThreadPoolExecutor(1, thread_name_prefix="winner") as winner_pool,
+                      ThreadPoolExecutor(1, thread_name_prefix="loser") as loser_pool):
+                    winner = winner_pool.submit(run_writer)
+                    loser = loser_pool.submit(competitor.step)
+                    pattern = ("uncertain prepared motor" if hold_before_seal
+                               else "stale writer or terminal")
+                    with self.assertRaisesRegex(PermissionError, pattern):
+                        loser.result(timeout=12)
+                    result = winner.result(timeout=12)
+
+                attempts = {label: (head, intent) for label, head, intent in prepare_attempts}
+                self.assertEqual(len(prepare_attempts), 2)
+                self.assertEqual(attempts["writer"], attempts["competitor"])
+                self.assertEqual(attempts["writer"][0], before["head_sha256"])
+                self.assertEqual(committed_preparations, ["writer"])
+                self.assertEqual(len(motors), 1)
+                self.assertIs(motors[0], writer.world)
+                self.assertEqual(competitor.world.t, 0)
+                final = inspect_steps(root, writer.claim)
+                self.assertEqual(final["sequence"], 1)
+                self.assertEqual(final["head_sha256"], result["head_sha256"])
+                self.assertEqual([x["receipt"] for x in final["events"]], [result["receipt"]])
+                self.assertEqual(final["terminal"], "OPEN")
+                with self.assertRaisesRegex(PermissionError, "failed or terminal"):
+                    competitor.step()
 
     def _assert_reconstruct_rejects_advancing_head(self, writer):
         root, claim = writer.directory, writer.claim
