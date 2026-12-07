@@ -632,6 +632,66 @@ print(json.dumps(session.step(),sort_keys=True))
                 NativeEngineeringSession.reconstruct(self.root,session.claim,
                     genome=self.genome,spec=self.spec,remote_witness=remote)
 
+    def _assert_reconstruct_after_witness_commit_return_lost(self, session, anchor):
+        # Both durable heads advance before the caller loses the return.
+        commit = anchor.committed
+        motors = []
+        real_step = World.step
+
+        def count_step(world, *args, **kwargs):
+            motors.append(world)
+            return real_step(world, *args, **kwargs)
+
+        def commit_then_lose_return(*args, **kwargs):
+            commit(*args, **kwargs)
+            raise TimeoutError("witness committed but caller lost the return")
+
+        root, claim = session.directory, session.claim
+        options = dict(genome=self.genome, spec=self.spec,
+                       witness_directory=session.witness_directory,
+                       remote_witness=session.remote_witness)
+        genesis = session.head
+        with patch.object(World, "step", count_step):
+            with patch.object(anchor, "committed", side_effect=commit_then_lose_return):
+                with self.assertRaisesRegex(TimeoutError, "caller lost the return"):
+                    session.step()
+            self.assertEqual(len(motors), 1)
+            self.assertIs(motors[0], session.world)
+            self.assertEqual(session.head, genesis)
+            self.assertEqual(session.world.t, 1)
+            view = inspect_steps(root, claim)
+            self.assertEqual(view["sequence"], 1)
+            self.assertNotEqual(view["head_sha256"], genesis)
+            if session.remote_witness is not None:
+                witness_view = anchor.verify(claim, view)
+            else:
+                witness_view = anchor.verify(session.witness_directory, root, claim, view)
+            self.assertEqual(witness_view["sequence"], 1)
+            with self.assertRaisesRegex(PermissionError, "failed or terminal"):
+                session.step()
+            self.assertEqual(len(motors), 1)
+
+        # Detached reconstruction must preserve the existing receipt and
+        # admit only sequence 2 next.
+        recovered = NativeEngineeringSession.reconstruct(root, claim, **options)
+        self.assertEqual(recovered.world.t, 1)
+        self.assertEqual(recovered.head, view["head_sha256"])
+        self.assertEqual(inspect_steps(root, claim), view)
+        self.assertEqual(recovered.step()["sequence"], 2)
+        latest = inspect_steps(root, claim)
+        self.assertEqual(latest["sequence"], 2)
+        self.assertEqual(latest["events"][:1], view["events"])
+
+    def test_local_witness_commit_return_lost_recovers_at_durable_head(self):
+        with tempfile.TemporaryDirectory() as anchor_dir:
+            session = self.begin(horizon=3, witness_dir=Path(anchor_dir))
+            self._assert_reconstruct_after_witness_commit_return_lost(session, witness)
+
+    def test_remote_witness_commit_return_lost_recovers_at_durable_head(self):
+        with self.remote_authority() as (remote, *_):
+            session = self.begin(horizon=3, remote=remote)
+            self._assert_reconstruct_after_witness_commit_return_lost(session, remote)
+
     def test_remote_mode_is_bound_and_cannot_degrade_to_local_or_none(self):
         with self.remote_authority() as (remote,*_):
             session = self.begin(horizon=4,remote=remote)
