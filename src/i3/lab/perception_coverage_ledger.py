@@ -19,7 +19,8 @@ class LedgerSiteCoverage:
 
 def read_site_coverage(directory: Path, claim: Reservation, *, planned_horizon: int,
                        unit_id: str, manifest_id: str, rows: tuple[CommittedTick, ...],
-                       partial: bool, expected_digest: str) -> LedgerSiteCoverage:
+                       partial: bool, expected_digest: str,
+                       expected_native_head: str | None = None) -> LedgerSiteCoverage:
     """Bind the detached record to a single verified terminal ledger snapshot.
 
     Read inputs from the frozen unit assignment and the separately recorded
@@ -32,6 +33,8 @@ def read_site_coverage(directory: Path, claim: Reservation, *, planned_horizon: 
     view = inspect(directory, claim)
     if view["horizon"] != planned_horizon:
         raise ValueError("native horizon differs from assigned horizon")
+    if expected_native_head is not None and view["head_sha256"] != expected_native_head:
+        raise ValueError("coverage and terminal readback heads differ")
     terminal = view["terminal"]
     if terminal not in ("DEAD", "CENSORED"):
         raise ValueError("native coverage requires a terminal sealed unit")
