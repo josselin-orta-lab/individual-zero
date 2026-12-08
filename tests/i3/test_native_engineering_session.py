@@ -8,6 +8,7 @@ import subprocess
 import socket
 import time
 from contextlib import contextmanager, closing
+from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier, Event, current_thread
 import sys
@@ -30,6 +31,16 @@ from i3.runtime.native_engineering_session import (
     NativeEngineeringSession, make_engineering_claim, state_hash,
 )
 
+
+class _AccountingExportUnavailable(Mapping):
+    def __init__(self, data):
+        self.data = data
+    def __getitem__(self, key):
+        return self.data[key]
+    def __iter__(self):
+        raise ValueError("observer cannot copy accounting channel")
+    def __len__(self):
+        return len(self.data)
 
 class NativeEngineeringStepTests(unittest.TestCase):
     def setUp(self):
@@ -197,6 +208,54 @@ class NativeEngineeringStepTests(unittest.TestCase):
         self.assertEqual(final["sequence"], 4)
         self.assertEqual(len(final["events"]), 4)
         self.assertEqual(final["events"][0], prior["events"][0])
+
+    def test_accounting_export_failure_keeps_motor_and_paid_receipt(self):
+        self.seed = 981672544
+        control_dir = self.root / "control"
+        writer_dir = self.root / "writer"
+        anchor_dir = self.root / "witness"
+        for p in (control_dir, writer_dir, anchor_dir):
+            p.mkdir()
+        control = self.begin(index=601, root=control_dir, horizon=2)
+        writer = self.begin(index=602, root=writer_dir, horizon=2, witness_dir=anchor_dir)
+        expected, expected_obs = control.step_with_perception()
+        self.assertIsNotNone(expected_obs["retained"].cells)
+        orig_step = World.step
+        def step_without_export(world, *args, **kwargs):
+            result = orig_step(world, *args, **kwargs)
+            data = result["cognitive_accounting"]["energy"]
+            result["cognitive_accounting"]["energy"] = _AccountingExportUnavailable(data)
+            return result
+        with patch.object(World, "step", step_without_export):
+            actual, obs = writer.step_with_perception()
+        self.assertEqual(obs, {"error": "ACCOUNTING_OBSERVATION_FAILED"})
+        for key in ("pos", "action", "param", "sequence", "receipt", "terminal"):
+            self.assertEqual(actual[key], expected[key], key)
+        self.assertTrue(all(x > 0 for x in actual["receipt"]["decision_paid"].values()))
+        self.assertEqual(inspect_steps(writer_dir, writer.claim)["head_sha256"],
+                         actual["head_sha256"])
+        second, second_obs = writer.step_with_perception()
+        control_second, control_obs = control.step_with_perception()
+        self.assertEqual(second["receipt"], control_second["receipt"])
+        self.assertEqual(second_obs, control_obs)
+        self.assertEqual(second["terminal"], "CENSORED")
+
+    def test_missing_paid_amount_is_not_an_observer_only_error(self):
+        self.seed = 981672544
+        writer = self.begin(index=602, horizon=2)
+        orig_step = World.step
+        def step_without_paid(world, *args, **kwargs):
+            result = orig_step(world, *args, **kwargs)
+            del result["cognitive_accounting"]["energy"]["paid"]
+            return result
+        with patch.object(World, "step", step_without_paid):
+            with self.assertRaisesRegex(KeyError, "paid"):
+                writer.step_with_perception()
+        self.assertEqual(writer.world.t, 1)
+        with self.assertRaisesRegex(PermissionError, "uncertain prepared motor"):
+            inspect_steps(self.root, writer.claim)
+        with self.assertRaises(PermissionError):
+            writer.step_with_perception()
 
     def test_prepared_interrupted_motor_cannot_replay(self):
         session = self.begin(horizon=2)
