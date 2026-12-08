@@ -151,6 +151,53 @@ class NativeEngineeringStepTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             session.step_with_perception()
 
+    def test_reconstructed_perception_survives_earlier_observer_error(self):
+        # The first step was committed, but its detached observation is lost.
+        # Reconstruction must not rewrite that receipt or synthesize the frame.
+        self.seed = 981672544
+        control_path, writer_path, anchor = (
+            self.root / k for k in ("control", "resume", "witness")
+        )
+        for path in (control_path, writer_path, anchor):
+            path.mkdir()
+        control = self.begin(index=601, root=control_path, horizon=4)
+        writer = self.begin(index=602, root=writer_path, horizon=4, witness_dir=anchor)
+
+        def compare_events(actual, expected):
+            for field in ("pos", "action", "param", "sequence", "receipt", "terminal"):
+                self.assertEqual(actual[field], expected[field], field)
+
+        expected, expected_obs = control.step_with_perception()
+        self.assertIsNotNone(expected_obs["retained"].cells)
+        with patch("i3.runtime.native_engineering_session.project_retained_perception",
+                   side_effect=ValueError("injected observation failure")):
+            first, dropped = writer.step_with_perception()
+        compare_events(first, expected)
+        self.assertEqual(dropped, {"error": "DECISION_OBSERVATION_FAILED"})
+        self.assertNotIn("retained", first["receipt"])
+        claim = writer.claim
+        prior = inspect_steps(writer_path, claim)
+        self.assertEqual(prior["sequence"], 1)
+        self.assertEqual(prior["head_sha256"], first["head_sha256"])
+        del writer
+
+        resumed = NativeEngineeringSession.reconstruct(
+            writer_path, claim, genome=self.genome, spec=self.spec, witness_directory=anchor)
+        self.assertEqual(inspect_steps(writer_path, claim), prior)
+        for seq in (2, 3, 4):
+            expected, expected_obs = control.step_with_perception()
+            event, obs = resumed.step_with_perception()
+            compare_events(event, expected)
+            self.assertEqual(obs, expected_obs)
+            self.assertIsNotNone(obs["retained"].cells)
+            self.assertEqual(event["sequence"], seq)
+            self.assertTrue(all(v > 0 for v in event["receipt"]["decision_paid"].values()))
+        self.assertEqual(event["terminal"], "CENSORED")
+        final = inspect_steps(writer_path, claim)
+        self.assertEqual(final["sequence"], 4)
+        self.assertEqual(len(final["events"]), 4)
+        self.assertEqual(final["events"][0], prior["events"][0])
+
     def test_prepared_interrupted_motor_cannot_replay(self):
         session = self.begin(horizon=2)
         with patch.object(World, "step", side_effect=RuntimeError("injected motor failure")):
