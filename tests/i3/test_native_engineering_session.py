@@ -257,6 +257,52 @@ class NativeEngineeringStepTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             writer.step_with_perception()
 
+    def test_second_step_export_failure_preserves_restart_receipt_chain(self):
+        self.seed = 981672544
+        control_root, journal, anchor = (self.root / p for p in ("control", "journal", "anchor"))
+        for path in (control_root, journal, anchor):
+            path.mkdir()
+        control = self.begin(index=611, root=control_root, horizon=4)
+        writer = self.begin(index=612, root=journal, horizon=4, witness_dir=anchor)
+        first, first_capture = writer.step_with_perception()
+        ref1, ref1_capture = control.step_with_perception()
+        self.assertEqual(first["receipt"], ref1["receipt"])
+        self.assertIsNotNone(first_capture["retained"].cells)
+        self.assertEqual(first_capture, ref1_capture)
+        ref2, ref2_capture = control.step_with_perception()
+        self.assertIsNotNone(ref2_capture["retained"].cells)
+        original = World.step
+        def fail_only_accounting_export(world, *args, **kwargs):
+            result = original(world, *args, **kwargs)
+            data = result["cognitive_accounting"]["energy"]
+            result["cognitive_accounting"]["energy"] = _AccountingExportUnavailable(data)
+            return result
+        with patch.object(World, "step", fail_only_accounting_export):
+            step2, capture2 = writer.step_with_perception()
+        self.assertEqual(capture2, {"error": "ACCOUNTING_OBSERVATION_FAILED"})
+        self.assertEqual(step2["receipt"], ref2["receipt"])
+        self.assertTrue(all(v > 0 for v in step2["receipt"]["decision_paid"].values()))
+        claim = writer.claim
+        prior = inspect_steps(journal, claim)
+        self.assertEqual(prior["sequence"], 2)
+        self.assertEqual(prior["head_sha256"], step2["head_sha256"])
+        del writer
+        resumed = NativeEngineeringSession.reconstruct(
+            journal, claim, genome=self.genome, spec=self.spec, witness_directory=anchor)
+        self.assertEqual(inspect_steps(journal, claim), prior)
+        for seq in (3, 4):
+            expected, expected_capture = control.step_with_perception()
+            event, capture = resumed.step_with_perception()
+            for field in ("pos", "action", "param", "sequence", "receipt", "terminal"):
+                self.assertEqual(event[field], expected[field], field)
+            self.assertEqual(event["sequence"], seq)
+            self.assertEqual(capture, expected_capture)
+            self.assertIsNotNone(capture["retained"].cells)
+        final = inspect_steps(journal, claim)
+        self.assertEqual(final["events"][:2], prior["events"])
+        self.assertEqual(final["sequence"], 4)
+        self.assertEqual(event["terminal"], "CENSORED")
+
     def test_prepared_interrupted_motor_cannot_replay(self):
         session = self.begin(horizon=2)
         with patch.object(World, "step", side_effect=RuntimeError("injected motor failure")):
