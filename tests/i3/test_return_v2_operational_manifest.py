@@ -10,7 +10,7 @@ from tools import i3_return_v2_operational_manifest as gate
 
 
 class FrozenOperationalManifestTests(unittest.TestCase):
-    def test_exact_contract_without_any_native_write_or_world(self):
+    def test_current_source_is_verified_or_denied_without_native_execution(self):
         targets = ('i3.runtime.native_engineering_session.World',
                    'i3.runtime.native_engineering_session.Mind',
                    'i3.runtime.native_engineering_session.NativeEngineeringSession.begin',
@@ -18,9 +18,21 @@ class FrozenOperationalManifestTests(unittest.TestCase):
                    'i3.runtime.birth_reservation.reserve',
                    'i3.lab.engineering_batch_reservation.reserve_batch',
                    'i3.lab.engineering_batch_reservation.consume_batch_attempt')
+        # Later I3 development may change the engine. Its CI must then prove
+        # rejection of this old contract, not forbid development of the engine.
+        from i3.runtime.provenance import source_snapshot
+        m = gate.read_manifest(gate.MANIFEST.read_bytes())
+        transport = m['source']['native_transport']
+        exact = (source_snapshot()['sha256'] == m['source']['engine_sha256']
+                 and sha256((gate.ROOT / transport['path']).read_bytes()).hexdigest()
+                 == transport['sha256'])
         with ExitStack() as stack:
             for name in targets:
                 stack.enter_context(patch(name, side_effect=AssertionError('no execution')))
+            if not exact:
+                with self.assertRaises(ValueError):
+                    gate.verify()
+                return
             result = gate.verify()
         self.assertEqual(result['assigned_units'], 16)
         self.assertEqual(result['new_worlds'], 0)
