@@ -13,6 +13,7 @@ import json
 import os
 from pathlib import Path
 import re
+import zlib
 
 from i3.lab.engineering_batch_reservation import consume_batch_attempt, inspect_batch
 from i3.lab.perception_coverage_ledger import read_site_coverage
@@ -215,7 +216,8 @@ def _read_archived_unit(directory, batch_directory, *, claim, unit_id, allocatio
     if _hash(raw) != expected_receipt_sha256:
         raise PermissionError("receipt differs from separately retained digest")
     receipt = _json(raw)
-    if (receipt.get("schema") != SCHEMA or receipt.get("assignment") != assignment
+    if (type(receipt) is not dict or receipt.get("schema") != SCHEMA
+            or receipt.get("assignment") != assignment
             or raw != canonical(receipt) + b"\n"):
         raise PermissionError("receipt assignment or encoding differs")
     if (receipt["trace_sha256"] != _hash((root / TRACE).read_bytes())
@@ -313,7 +315,7 @@ def read_archived_return_batch(
                 unit_directories[unit], batch_directory, claim=claim, unit_id=unit,
                 allocation_sha256=expected_allocation_sha256, batch_sha256=expected_batch_sha256,
                 horizon=HORIZON, expected_receipt_sha256=expected_receipt_sha256[unit])
-        except (OSError, ValueError, TypeError, KeyError, EOFError, OverflowError):
+        except (OSError, ValueError, TypeError, KeyError, EOFError, OverflowError, zlib.error):
             originals.append({"unit": unit, "status": "ORIGINAL_INVALID"})
             continue
         originals.append({"unit": unit, "status": result["status"]})

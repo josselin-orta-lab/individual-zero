@@ -247,3 +247,16 @@ class FrozenBatchArchiveTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "outside"):
                 archive.read_archived_return_batch(root, **(kw | {"unit_directories": {"foreign": root}}))
             self.assertEqual(batch.inspect_batch_attempts(root, digest), ())
+            # A malformed per-unit original must stay in the assigned roster.
+            label = data["units"][0]["unit"]
+            batch.consume_batch_attempt(root, expected_batch_sha256=digest, claim=claims[0])
+            broken = root / "broken-original"
+            broken.mkdir()
+            (broken / archive.RECEIPT).write_bytes(b"[]\n")
+            result = archive.read_archived_return_batch(root, **(kw | {
+                "unit_directories": {label: broken},
+                "expected_receipt_sha256": {label: sha256(b"[]\n").hexdigest()},
+            }))
+            self.assertEqual(len(result["originals"]), 16)
+            self.assertEqual(result["originals"][0]["status"], "ORIGINAL_INVALID")
+            self.assertEqual(result["gate"]["disposition"], "INCOMPLETE_DEV_COVERAGE")
