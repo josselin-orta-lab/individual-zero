@@ -1,0 +1,105 @@
+name: I3 reservation forensic read-only export
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/i3-reservation-forensics-readonly.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  forensic-export:
+    if: github.head_ref == 'audit/i3-reservation-forensics-20261209'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact audit source and reachable history
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Export Git evidence without importing or executing an engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/i3-reservation-forensics"
+          mkdir "$OUT"
+          git rev-parse HEAD > "$OUT/audit-head.txt"
+          printf '%s\n' 'fd36dafbea288913eb7383e086c051809ed1200d' > "$OUT/main-baseline.txt"
+          git rev-parse --is-shallow-repository > "$OUT/is-shallow.txt"
+          git for-each-ref --format='%(refname) %(objectname)' > "$OUT/refs.txt"
+          git rev-list --objects --all > "$OUT/reachable-objects.txt"
+          git log --all --date=iso-strict --format='%H %ad %s' -- src/i3/runtime/birth_reservation.py src/i3/lab/engineering_batch_reservation.py src/i3/runtime/native_engineering_session.py > "$OUT/writer-history.txt"
+          git bundle create "$OUT/repository.bundle" --all
+          git bundle verify "$OUT/repository.bundle" > "$OUT/bundle-verification.txt" 2>&1
+      - name: Collect paginated artifact, release and workflow metadata using GET only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import datetime, hashlib, json, os, pathlib, urllib.request
+          out = pathlib.Path(os.environ['RUNNER_TEMP']) / 'i3-reservation-forensics'
+          base = 'https://api.github.com/repos/' + os.environ['GITHUB_REPOSITORY']
+          headers = {'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],
+                     'Accept': 'application/vnd.github+json',
+                     'X-GitHub-Api-Version': '2022-11-28'}
+          report = {'started_at': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                    'run_id': os.environ['GITHUB_RUN_ID'],
+                    'run_attempt': os.environ['GITHUB_RUN_ATTEMPT'],
+                    'scopes': {}, 'runtime_imported': False, 'births': 0,
+                    'not_covered': ['unreachable or deleted Git objects', 'deleted or expired artifact bytes',
+                                    'untracked files on other hosts', 'external private storage']}
+          for name, endpoint, key in [('artifacts', '/actions/artifacts', 'artifacts'),
+                                      ('releases', '/releases', None),
+                                      ('workflows', '/actions/workflows', 'workflows')]:
+              rows, pages, total = [], 0, None
+              try:
+                  for page in range(1, 101):
+                      url = base + endpoint + '?per_page=100&page=' + str(page)
+                      request = urllib.request.Request(url, headers=headers, method='GET')
+                      with urllib.request.urlopen(request, timeout=30) as response:
+                          data = json.load(response)
+                      pages += 1
+                      current = data[key] if key else data
+                      if isinstance(data, dict):
+                          total = data.get('total_count', total)
+                      rows.extend(current)
+                      if len(current) < 100:
+                          break
+                  else:
+                      raise RuntimeError('pagination cap reached')
+                  ids = [row['id'] for row in rows]
+                  complete = len(ids) == len(set(ids)) and (total is None or total == len(rows))
+                  report['scopes'][name] = {'count': len(rows), 'total_count': total,
+                                           'pages': pages, 'complete': complete}
+              except Exception as exc:
+                  report['scopes'][name] = {'count': len(rows), 'pages': pages,
+                                           'complete': False, 'error_type': type(exc).__name__}
+              (out / (name + '.json')).write_text(json.dumps(rows, sort_keys=True, indent=2) + '\n')
+          report['finished_at'] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+          (out / 'collection-report.json').write_text(json.dumps(report, sort_keys=True, indent=2) + '\n')
+          hashes = {}
+          for path in sorted(out.iterdir()):
+              if path.is_file():
+                  digest = hashlib.sha256()
+                  with path.open('rb') as stream:
+                      for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+                          digest.update(chunk)
+                  hashes[path.name] = {'sha256': digest.hexdigest(), 'bytes': path.stat().st_size}
+          (out / 'SHA256.json').write_text(json.dumps(hashes, sort_keys=True, indent=2) + '\n')
+          print(json.dumps(report, sort_keys=True))
+          PY
+      - name: Retain original metadata and Git bundle for local read-only analysis
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: i3-reservation-forensics-${{ github.run_id }}
+          path: ${{ runner.temp }}/i3-reservation-forensics/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
