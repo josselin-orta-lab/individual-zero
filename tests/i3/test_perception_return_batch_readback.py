@@ -19,11 +19,24 @@ class ReturnBatchReadbackTests(unittest.TestCase):
         self.root = Path(tmp.name)
         self.batch = self.root / "batch"
         self.batch.mkdir()
-        self.raw = allocation_bytes()
-        self.sha = sha256(self.raw).hexdigest()
-        self.rows = json.loads(self.raw)["units"]
+        data = json.loads(allocation_bytes())
+        real_source = data["source_sha256"]
+        real_identities = {row["identity_sha256"] for row in data["units"]}
+        # Keep the frozen roster and numeric checks, never commit the actual
+        # source-bound candidate identity in a synthetic temporary registry.
+        data["source_sha256"] = sha256(b"i3-return-batch-readback-test-fixture/v1").hexdigest()
+        self.assertNotEqual(data["source_sha256"], real_source)
+        self.rows = data["units"]
         keys = ("birth_index", "life_seed", "source_sha256", "world_sha256", "genome_sha256")
-        self.claims = tuple(make_reservation(**{k: row["claim"][k] for k in keys}) for row in self.rows)
+        self.claims = tuple(make_reservation(**{
+            **{k: row["claim"][k] for k in keys}, "source_sha256": data["source_sha256"],
+        }) for row in self.rows)
+        self.assertTrue(real_identities.isdisjoint(c.identity_sha256 for c in self.claims))
+        for row, claim in zip(self.rows, self.claims, strict=True):
+            row.update(claim=claim.payload(), identity_sha256=claim.identity_sha256)
+        from i3.runtime.provenance import canonical
+        self.raw = (canonical(data) + "\n").encode("ascii")
+        self.sha = sha256(self.raw).hexdigest()
         self.batch_sha = self.reserve(self.claims)
 
     def reserve(self, claims, allocation_sha=None):
