@@ -6,6 +6,8 @@ on:
     paths:
       - 'tools/i3_return_v2_launch.py'
       - 'tests/i3/test_return_v2_launch.py'
+      - 'tests/i3/test_return_v2_workflow_boundary.py'
+      - 'scripts/check_engine_repository.py'
       - '.github/workflows/i3-return-v2-launcher-preflight.yml'
   workflow_dispatch:
     inputs:
@@ -52,6 +54,7 @@ jobs:
         run: |
           python -m unittest discover -s tests/i3 -p test_return_v2_launch.py -v
           python -m unittest discover -s tests/i3 -p test_return_v2_operational_manifest.py -v
+          python -m unittest discover -s tests/i3 -p test_return_v2_workflow_boundary.py -v
 
   readonly-preflight:
     needs: launcher-tests
