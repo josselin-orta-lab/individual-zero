@@ -6,6 +6,8 @@ This is a **short navigation index** for the owner-selected I3 research and deve
 
 For the current stage-by-stage disposition, evidence pointers and next deliverables, see the [finalization matrix](FINALIZATION_MATRIX.md). It does not replace the original protocols or verdicts.
 
+**Proposed, not authoritative:** [roadmap proposal of 10 December 2026](ROADMAP_PROPOSAL_2026-12-10.md) (French), awaiting owner arbitration. It supersedes draft PR #1359 and changes no plan, status, permission or verdict.
+
 Read [short current status](STATUS.md), [I3 agent rules](../AGENTS.md), [active software surface](ACTIVE_SURFACE.md) and [machine-readable scope](../ACTIVE_SURFACE.json). For **new work**, select a falsifiable question and then read *only* its owned code, protocol, test and original evidence. The [generation registry](../../../config/engine-registry.json) keeps I1 active and I3 as the unregistered development reference; the [archived I2 portal](../../../archive/i2/README.md) is historical, not the default next generation.
 
 **Science must remain distinct from software correctness:**
