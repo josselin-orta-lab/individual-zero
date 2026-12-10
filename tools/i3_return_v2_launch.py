@@ -1,0 +1,560 @@
+"""Frozen DEV launcher controls and GET-only live audit. CLI never consumes.
+
+The callable launch path requires a fresh complete binding and explicit custody
+adapters. The workflow in this change runs only the read-only CLI and tests.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from hashlib import sha1, sha256
+import io
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import subprocess
+import tempfile
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlparse
+from urllib.request import Request, build_opener, HTTPRedirectHandler
+import zipfile
+
+from tools import i3_return_v2_operational_manifest as frozen
+
+REPO = 'josselin-orta-lab/individual-zero'
+PUBLICATION = 'ff640c4388c890962d60713dd96519f50d8ed657'
+LAUNCHER = 'tools/i3_return_v2_launch.py'
+WORKFLOW = '.github/workflows/i3-return-v2-launcher-preflight.yml'
+TEST_JOBS = {'launcher-tests (3.11)', 'launcher-tests (3.12)'}
+REF = 'refs/heads/i3-dev-return-v2-consumed-once'
+HEX = re.compile(r'[0-9a-f]{40}\Z')
+canonical = frozen.canonical
+
+
+def digest(value):
+    return sha256(canonical(value)).hexdigest()
+
+
+def demand(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def write_once(path, value):
+    with Path(path).open('xb') as f:
+        f.write(canonical(value) + b'\n')
+        f.flush()
+        os.fsync(f.fileno())
+
+
+class RemoteError(RuntimeError):
+    def __init__(self, path, status):
+        self.status = status
+        super().__init__(f'{path}: HTTP_{status}')
+
+
+class _NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+class GitHubRead:
+    """GET only, no automatic retries; never forward a bearer to an asset host."""
+    def __init__(self, token, audit_token):
+        self.token, self.audit_token = token, audit_token
+        self.observations = []
+        self.opener = build_opener(_NoRedirect())
+
+    def get(self, path, *, admin=False, binary=False):
+        demand((path == '' or path.startswith('/')) and '..' not in path and '#' not in path,
+               'repository-local API path required')
+        token = self.audit_token if admin else self.token
+        if not token:
+            self.observations.append({'path': path, 'admin': admin, 'status': 'NO_CREDENTIAL'})
+            raise RemoteError(path, 'NO_CREDENTIAL')
+        url = 'https://api.github.com/repos/' + REPO + path
+        headers = {'Authorization': 'Bearer ' + token,
+                   'Accept': 'application/octet-stream' if binary else 'application/vnd.github+json',
+                   'X-GitHub-Api-Version': '2026-03-10', 'User-Agent': 'i3-return-v2-readonly'}
+        status = 200
+        try:
+            try:
+                response = self.opener.open(Request(url, headers=headers), timeout=40)
+            except HTTPError as exc:
+                if not binary or exc.code not in (301, 302, 307):
+                    raise
+                target = exc.headers.get('Location', '')
+                parsed = urlparse(target)
+                demand(parsed.scheme == 'https' and parsed.hostname is not None
+                       and (parsed.hostname.endswith('.githubusercontent.com')
+                            or parsed.hostname.endswith('.blob.core.windows.net')),
+                       'unexpected asset redirect')
+                # Explicitly no Authorization header on the storage request.
+                response = self.opener.open(Request(target), timeout=40)
+            with response:
+                raw = response.read(20000001)
+                demand(len(raw) <= 20000000, 'API/asset read exceeds fixed bound')
+            data = raw if binary else frozen._json(raw)
+            self.observations.append({'path': path, 'admin': admin, 'status': status,
+                                      'sha256': sha256(raw).hexdigest(), 'bytes': len(raw),
+                                      **({} if binary else {'body': data})})
+            return data
+        except HTTPError as exc:
+            self.observations.append({'path': path, 'admin': admin, 'status': exc.code})
+            raise RemoteError(path, exc.code) from None
+        except (URLError, TimeoutError, OSError):
+            self.observations.append({'path': path, 'admin': admin, 'status': 'UNREACHABLE'})
+            raise RemoteError(path, 'UNREACHABLE') from None
+
+
+class GitHubWriter(GitHubRead):
+    """Explicit Git-data writer, distinct from GET-only administrative authority."""
+    def post(self, path, payload):
+        demand(path in ('/git/blobs', '/git/trees', '/git/commits', '/git/refs'),
+               'only create-only Git data operations allowed')
+        demand(bool(self.token), 'write credential missing')
+        if path == '/git/refs':
+            demand(payload.get('ref') == REF, 'foreign consumption reference')
+        req = Request('https://api.github.com/repos/' + REPO + path, method='POST',
+                      data=canonical(payload), headers={
+                          'Authorization': 'Bearer ' + self.token,
+                          'Accept': 'application/vnd.github+json',
+                          'X-GitHub-Api-Version': '2026-03-10',
+                          'Content-Type': 'application/json'})
+        try:
+            with self.opener.open(req, timeout=40) as response:
+                demand(response.status == 201, 'ambiguous Git create status; no retry')
+                raw = response.read(2000001)
+                demand(len(raw) <= 2000000, 'oversized create response; no retry')
+                return frozen._json(raw)
+        except HTTPError as exc:
+            raise RemoteError(path, exc.code) from None
+        except (URLError, TimeoutError, OSError):
+            raise RemoteError(path, 'AMBIGUOUS_NO_RETRY') from None
+
+
+def all_pages(api, path, key=None, *, admin=False):
+    rows, seen = [], set()
+    for page in range(1, 1001):
+        data = api.get(path + ('&' if '?' in path else '?') + f'per_page=100&page={page}', admin=admin)
+        part = data[key] if key else data
+        demand(type(part) is list, 'collection is not a list')
+        for row in part:
+            identity = row.get('id', row.get('ref'))
+            demand(identity is not None and identity not in seen, 'duplicate/pagination drift')
+            seen.add(identity)
+        rows.extend(part)
+        if len(part) < 100:
+            if key and 'total_count' in data:
+                demand(len(rows) == data['total_count'], 'incomplete collection')
+            return rows
+    raise ValueError('pagination limit; incomplete evidence')
+
+
+def check_ruleset(data, m):
+    wanted = m['remote_reservation']['required_protection']
+    kinds = {r['type'] for r in data.get('rules', [])}
+    demand(data.get('source_type') == 'Repository' and data.get('source') == REPO
+           and data.get('target') == wanted['target'] and data.get('enforcement') == 'active'
+           and data.get('bypass_actors') == []
+           and data.get('conditions', {}).get('ref_name') == {'include': [REF], 'exclude': []}
+           and set(wanted['rules']) <= kinds and 'creation' not in kinds,
+           'exact active no-bypass protection not established')
+    demand(type(data.get('id')) is int and data['id'] > 0, 'invalid ruleset identity')
+    return data['id']
+
+
+def absent(api, path):
+    try:
+        api.get(path)
+    except RemoteError as exc:
+        if exc.status == 404:
+            return {'path': path, 'status': 'ABSENT_404'}
+        raise
+    raise ValueError('already exists: ' + path)
+
+
+def prereg_readback(api, m):
+    custody = m['custody']
+    release = api.get('/releases/tags/' + custody['prereg_release_tag'])
+    demand(release.get('draft') is False and release.get('immutable') is True
+           and release.get('tag_name') == custody['prereg_release_tag'],
+           'preregistration is not published immutable')
+    ref = api.get('/git/ref/tags/' + custody['prereg_release_tag'])['object']
+    if ref.get('type') == 'tag':
+        ref = api.get('/git/tags/' + ref['sha'])['object']
+    demand(ref == {'type': 'commit', 'sha': PUBLICATION, 'url': ref.get('url')},
+           'preregistration tag does not resolve to publication commit')
+    assets = all_pages(api, f"/releases/{release['id']}/assets")
+    demand(len(assets) == len(custody['prereg_assets'])
+           and {a['name'] for a in assets} == set(custody['prereg_assets']),
+           'preregistration asset membership differs')
+    expected = {'OPERATIONAL_MANIFEST_V1.json': frozen.MANIFEST_SHA256,
+                'OPERATIONAL_MANIFEST_V1.sha256': sha256((frozen.MANIFEST_SHA256 + '  OPERATIONAL_MANIFEST_V1.json\n').encode()).hexdigest(),
+                'OPERATIONAL_EVIDENCE.zip': custody['input_bundle_sha256'],
+                'BATCH_COMMITMENT_V1.json': m['local_reservation']['commitment_sha256']}
+    result, bundle = [], None
+    for a in sorted(assets, key=lambda a: a['name']):
+        raw = api.get(f"/releases/assets/{a['id']}", binary=True)
+        demand(type(raw) is bytes and sha256(raw).hexdigest() == expected[a['name']]
+               and len(raw) == a['size'], 'downloaded preregistration bytes differ')
+        result.append({'id': a['id'], 'name': a['name'], 'sha256': sha256(raw).hexdigest(), 'bytes': len(raw)})
+        if a['name'] == 'OPERATIONAL_EVIDENCE.zip':
+            bundle = raw
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / 'input.zip'
+        p.write_bytes(bundle)
+        verification = frozen.verify(p)
+    return {'release_id': release['id'], 'resolved_commit': PUBLICATION,
+            'assets': result, 'verification': verification}
+
+
+def context():
+    e = os.environ
+    head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=frozen.ROOT, text=True).strip()
+    return {'manifest_publication_commit': PUBLICATION, 'manifest_sha256': frozen.MANIFEST_SHA256,
+            'source_commit': frozen.read_manifest(frozen.MANIFEST.read_bytes())['source']['engine_and_native_transport_commit'],
+            'launcher_commit': head, 'launcher_path': LAUNCHER,
+            'launcher_sha256': sha256(Path(__file__).read_bytes()).hexdigest(),
+            'run_id': int(e.get('GITHUB_RUN_ID', '0')), 'run_attempt': int(e.get('GITHUB_RUN_ATTEMPT', '0')),
+            'python_version': platform.python_version(),
+            'runner_image': e.get('ImageOS', '') + '/' + e.get('ImageVersion', ''),
+            'repository': e.get('GITHUB_REPOSITORY'), 'event': e.get('GITHUB_EVENT_NAME'),
+            'workflow_ref': e.get('GITHUB_WORKFLOW_REF'), 'ref': e.get('GITHUB_REF')}
+
+
+def check_ci(api, run_id, ctx):
+    demand(type(run_id) is int and run_id > 0 and run_id != ctx['run_id'], 'separate completed launcher CI required')
+    run = api.get(f'/actions/runs/{run_id}')
+    demand(run.get('status') == 'completed' and run.get('conclusion') == 'success'
+           and run.get('run_attempt') == 1 and run.get('path') == WORKFLOW
+           and run.get('repository', {}).get('full_name') == REPO
+           and run.get('head_repository', {}).get('full_name') == REPO, 'foreign/incomplete CI')
+    tested = api.get('/git/commits/' + run['head_sha'])['tree']['sha']
+    current = api.get('/git/commits/' + ctx['launcher_commit'])['tree']['sha']
+    demand(tested == current, 'launcher CI tree differs')
+    jobs = all_pages(api, f'/actions/runs/{run_id}/jobs', 'jobs')
+    selected = [j for j in jobs if j['name'] in TEST_JOBS]
+    demand(len(selected) == 2 and {j['name'] for j in selected} == TEST_JOBS
+           and all(j['status'] == 'completed' and j['conclusion'] == 'success' for j in selected),
+           'both exact-source launcher test versions required')
+    return {'run_id': run_id, 'head_sha': run['head_sha'], 'tree': tested,
+            'jobs': [{'id': j['id'], 'name': j['name']} for j in selected]}
+
+
+def check_delta(raw, ctx, refs, m):
+    demand(raw is not None, 'reviewed final exclusion-delta receipt missing')
+    d = frozen._json(raw)
+    demand(d.get('schema') == 'i3-return-v2-exclusion-delta/v1'
+           and d.get('manifest_sha256') == frozen.MANIFEST_SHA256
+           and d.get('reviewed_through_commit') == ctx['launcher_commit']
+           and d.get('reviewed_consumption_refs') == refs
+           and d.get('unresolved_operational_claims') == []
+           and type(d.get('reviewer')) is str and bool(d['reviewer'].strip())
+           and type(d.get('source_records')) is list and bool(d['source_records']),
+           'incomplete/unresolved/source-mismatched exclusion delta')
+    for field, column in [('additional_birth_indices', 1), ('additional_life_seeds', 2)]:
+        values = d.get(field)
+        demand(type(values) is list and all(type(v) is int and 0 <= v < 2**128 for v in values)
+               and values == sorted(set(values)), 'invalid delta inventory')
+        demand(not set(values).intersection(r[column] for r in m['allocation']['units']), 'delta candidate collision')
+    return {'sha256': sha256(raw).hexdigest(), 'scope': 'REVIEWED_OPERATIONAL_DELTA_NOT_GLOBAL_HISTORY'}
+
+
+def audit_live(api, ctx, *, ci_run=None, delta=None):
+    """Accumulate independent blockers. Never manufacture a ready binding."""
+    m = frozen.read_manifest(frozen.MANIFEST.read_bytes())
+    report = {'schema': 'i3-return-v2-live-preflight/v1', 'checked_utc': datetime.now(timezone.utc).isoformat(),
+              'context': ctx, 'checks': {}, 'blockers': [], 'phase': 'PREFLIGHT_ONLY',
+              'experimental_reservations': 0, 'worlds_started': 0}
+    def check(name, fn):
+        try:
+            value = fn()
+            report['checks'][name] = {'status': 'PASS', 'value': value}
+            return value
+        except (RemoteError, ValueError, KeyError, TypeError, OSError) as exc:
+            report['checks'][name] = {'status': 'BLOCKED', 'reason': str(exc)}
+            report['blockers'].append(name)
+            return None
+    check('frozen_source', frozen.verify)
+    def repo_access():
+        r = api.get('')
+        demand(r['full_name'] == REPO, 'repository identity differs')
+        return {'repository_id': r['id'], 'full_name': r['full_name']}
+    accessible = check('repository', repo_access)
+    def rules():
+        matches = []
+        for summary in all_pages(api, '/rulesets'):
+            if summary.get('target') != 'branch' or summary.get('enforcement') != 'active':
+                continue
+            data = api.get('/rulesets/' + str(summary['id']), admin=True)
+            if data.get('conditions', {}).get('ref_name', {}).get('include') == [REF]:
+                check_ruleset(data, m)
+                matches.append(data)
+        demand(len(matches) == 1, 'one exact active no-bypass ruleset required')
+        return matches[0]
+    protection = check('ruleset', rules)
+    def immutable():
+        p = api.get('/immutable-releases', admin=True)
+        demand(p.get('enabled') is True, 'immutable releases not enabled/proven')
+        return p
+    policy = check('immutable_releases', immutable)
+    if accessible is not None:
+        check('consumption_ref_absent', lambda: absent(api, '/git/ref/' + REF.removeprefix('refs/')))
+        for phase in ('raw', 'cold'):
+            tag = m['custody'][phase + '_release_tag']
+            check(phase + '_release_absent', lambda tag=tag: absent(api, '/releases/tags/' + tag))
+            check(phase + '_tag_absent', lambda tag=tag: absent(api, '/git/ref/tags/' + tag))
+    else:
+        report['blockers'].append('absence_not_admissible_without_repository_access')
+    prereg = check('preregistration', lambda: prereg_readback(api, m))
+    ci = check('launcher_ci', lambda: check_ci(api, ci_run, ctx))
+    def consumption_refs():
+        # GET matching-refs is not paginated; never silently truncate it locally.
+        rows = api.get('/git/matching-refs/heads/')
+        demand(type(rows) is list and len({r['ref'] for r in rows}) == len(rows), 'invalid refs snapshot')
+        # Bind every branch, not just names guessed to be consumption markers.
+        # The reviewer classifies claims; an unfamiliar name cannot disappear.
+        return {r['ref']: r['object']['sha'] for r in sorted(rows, key=lambda r: r['ref'])}
+    refs = check('operational_ref_snapshot', consumption_refs)
+    delta_checked = check('exclusion_delta', lambda: check_delta(delta, ctx, refs, m)) if refs is not None else None
+    def execution_context():
+        demand(ctx['repository'] == REPO and ctx['event'] == 'workflow_dispatch'
+               and ctx['ref'] == 'refs/heads/main' and ctx['run_attempt'] == 1
+               and ctx['run_id'] > 0 and HEX.fullmatch(ctx['launcher_commit'])
+               and ctx['python_version'].startswith('3.12.') and ctx['runner_image'].strip('/')
+               and ctx['workflow_ref'] == REPO + '/' + WORKFLOW + '@refs/heads/main',
+               'manual main first-attempt Python 3.12 context required')
+        run = api.get(f"/actions/runs/{ctx['run_id']}")
+        demand(run.get('id') == ctx['run_id'] and run.get('head_sha') == ctx['launcher_commit'] and run.get('run_attempt') == 1
+               and run.get('event') == 'workflow_dispatch' and run.get('path') == WORKFLOW
+               and run.get('repository', {}).get('full_name') == REPO, 'run identity differs')
+        return {'id': run['id'], 'head_sha': run['head_sha']}
+    check('execution_context', execution_context)
+    report['status'] = 'BLOCKED' if report['blockers'] else 'PREFLIGHT_COMPLETE_NOT_CONSUMED'
+    report['binding'] = None
+    if not report['blockers']:
+        report['binding'] = {k: ctx[k] for k in m['run_binding']['required_fields'] if k in ctx}
+        report['binding'].update(schema=m['run_binding']['schema'], launcher_ci_run=ci['run_id'],
+            exclusion_delta_receipt_sha256=delta_checked['sha256'], ruleset_id=protection['id'],
+            ruleset_readback_sha256=digest(protection), immutable_releases_readback_sha256=digest(policy),
+            prereg_release_id=prereg['release_id'], prereg_assets_readback_sha256=digest(prereg['assets']))
+        demand(set(m['run_binding']['required_fields']) <= set(report['binding']), 'incomplete binding')
+    report['observations'] = getattr(api, 'observations', [])
+    return report
+
+
+@dataclass
+class ConsumedLaunch:
+    receipt: dict
+    root: Path
+    pid: int
+    used: bool = False
+
+
+def consume_once(writer, report, allocation, directory):
+    """Single remote linearization. Caller must obtain report afresh in this run.
+
+    `writer` is a narrow repository Git-data adapter, NEVER the audit token.
+    No SQLite, World, retry, PATCH or DELETE occurs in this function.
+    """
+    m = frozen.read_manifest(frozen.MANIFEST.read_bytes())
+    b = report.get('binding')
+    demand(report.get('status') == 'PREFLIGHT_COMPLETE_NOT_CONSUMED' and report.get('blockers') == []
+           and type(b) is dict and b['run_attempt'] == 1, 'incomplete preflight cannot consume')
+    age = (datetime.now(timezone.utc) - datetime.fromisoformat(report['checked_utc'])).total_seconds()
+    demand(0 <= age < 120, 'stale preflight; refresh before consumption')
+    demand(sha256(allocation).hexdigest() == m['allocation']['sha256'], 'allocation differs')
+    demand(set(m['run_binding']['required_fields']) <= set(b)
+           and b.get('schema') == m['run_binding']['schema']
+           and b['manifest_sha256'] == frozen.MANIFEST_SHA256
+           and b['manifest_publication_commit'] == PUBLICATION
+           and b['source_commit'] == m['source']['engine_and_native_transport_commit']
+           and b['launcher_path'] == LAUNCHER
+           and b['launcher_sha256'] == sha256(Path(__file__).read_bytes()).hexdigest()
+           and b['run_id'] == report['context']['run_id']
+           and b['ruleset_readback_sha256'] == digest(report['checks']['ruleset']['value'])
+           and b['immutable_releases_readback_sha256'] == digest(report['checks']['immutable_releases']['value'])
+           and b['prereg_assets_readback_sha256'] == digest(report['checks']['preregistration']['value']['assets'])
+           and all(c['status'] == 'PASS' for c in report['checks'].values()), 'runtime binding differs')
+    root = Path(directory)
+    root.mkdir(exist_ok=False)
+    write_once(root / 'RUN_BINDING.json', b)
+    write_once(root / 'PREFLIGHT.json', report)
+    claim = {'schema': 'i3-return-v2-remote-claim/v1', 'manifest_sha256': frozen.MANIFEST_SHA256,
+             'allocation_sha256': m['allocation']['sha256'],
+             'exclusions_review_sha256': m['reviewed_exclusions']['review_sha256'],
+             'batch_sha256': m['local_reservation']['commitment_sha256'],
+             'runtime_binding_sha256': sha256(canonical(b) + b'\n').hexdigest(),
+             'source_pin_map_sha256': m['source']['source_pin_map_sha256'],
+             'all_unit_claims': frozen._json(allocation)['units'],
+             'prereg_release_readback': report['checks']['preregistration']['value'],
+             'protection_readback': report['checks']['ruleset']['value'],
+             'claimed_utc': datetime.now(timezone.utc).isoformat(),
+             **{k: b[k] for k in ('source_commit', 'launcher_commit', 'launcher_path', 'launcher_sha256', 'run_id', 'run_attempt')}}
+    raw = canonical(claim) + b'\n'
+    blob = writer.post('/git/blobs', {'content': raw.decode(), 'encoding': 'utf-8'})['sha']
+    demand(blob == sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest(), 'marker blob differs')
+    base_tree = writer.get('/git/commits/' + b['launcher_commit'])['tree']['sha']
+    tree = writer.post('/git/trees', {'base_tree': base_tree, 'tree': [
+        {'path': m['remote_reservation']['marker_path'], 'mode': '100644', 'type': 'blob', 'sha': blob}]})['sha']
+    commit = writer.post('/git/commits', {'message': 'dev(i3): consume return V2 lot once before any birth',
+                          'tree': tree, 'parents': [b['launcher_commit']]})['sha']
+    demand(HEX.fullmatch(commit), 'invalid reservation commit')
+    pending = {'commit': commit, 'marker_blob': blob, 'marker_sha256': sha256(raw).hexdigest(),
+               'claim': claim, 'ref': REF}
+    write_once(root / 'REMOTE_PENDING.json', pending)
+    try:
+        response = writer.post('/git/refs', {'ref': REF, 'sha': commit})
+        demand(response.get('ref') == REF and response.get('object', {}).get('sha') == commit,
+               'ambiguous ref create; no birth or retry')
+        readback = writer.get('/git/ref/' + REF.removeprefix('refs/'))
+        marker = writer.get('/contents/' + m['remote_reservation']['marker_path'] + '?ref=' + commit)
+        demand(readback.get('object', {}).get('sha') == commit
+               and marker.get('sha') == blob and base64.b64decode(marker['content']) == raw, 'reservation readback differs')
+    except Exception:
+        write_once(root / 'STOP_NO_RETRY.json', {'state': 'AMBIGUOUS_OR_FAILED_REMOTE_CLAIM_NO_BIRTH'})
+        raise
+    write_once(root / 'REMOTE_RECEIPT.json', pending)
+    return ConsumedLaunch(pending, root.resolve(), os.getpid())
+
+
+def run_bound_units(m, allocation, root, remote_receipt, *, publish_anchor):
+    """Existing native producer, strict block order and acknowledged per-unit custody.
+
+    Only call in the same process after successful consume_once. The supplied
+    publisher must upload an Actions artifact and read it back; it is not an
+    in-memory substitute for the production custody adapter.
+    """
+    from i3.lab.perception_return_batch_readback import _assigned
+    from i3.lab import engineering_batch_reservation as batch
+    from i3.lab import perception_return_dev_design as design
+    from i3.modules.genome import midpoint
+    from tools.i3_dev_native_archive import produce_committed_unit
+    root = Path(root)
+    demand(m == frozen.read_manifest(frozen.MANIFEST.read_bytes()), 'frozen manifest differs')
+    demand(type(remote_receipt) is ConsumedLaunch and not remote_receipt.used
+           and remote_receipt.pid == os.getpid() and remote_receipt.root == root.resolve(),
+           'fresh same-process consumption lease required; never restore/retry')
+    remote_receipt.used = True
+    remote_receipt = remote_receipt.receipt
+    demand(frozen._json((root / 'REMOTE_RECEIPT.json').read_bytes()) == remote_receipt,
+           'retained remote receipt differs')
+    demand(remote_receipt['claim']['allocation_sha256'] == m['allocation']['sha256'], 'remote allocation differs')
+    roster = _assigned(allocation, m['allocation']['sha256'])
+    work, anchors = root / 'batch', root / 'anchors'
+    work.mkdir(exist_ok=False)
+    anchors.mkdir(exist_ok=False)
+    batch_sha = m['local_reservation']['commitment_sha256']
+    batch.reserve_batch(work, tuple(r[3] for r in roster), allocation_sha256=m['allocation']['sha256'],
+                        inventory_sha256=m['reviewed_exclusions']['review_sha256'], expected_batch_sha256=batch_sha)
+    rows = {r[0]: {'unit': r[0], 'status': 'NOT_STARTED'} for r in roster}
+    try:
+        for repeat in m['allocation']['blocks']:
+            for unit, condition, block, claim in roster:
+                if block != repeat:
+                    continue
+                shape, interval, phase = condition.split('/')
+                geometry = next(g for g in design.GEOMETRIES if g[0] == shape)
+                target = root / 'units' / unit
+                target.parent.mkdir(parents=True, exist_ok=True)
+                rows[unit]['status'] = 'ATTEMPT_ENTERED'
+                result = produce_committed_unit(target, work, claim=claim,
+                    spec=design.spec(geometry, int(interval[1:]), int(phase[1:])), genome=midpoint(),
+                    unit_id=unit, allocation_sha256=m['allocation']['sha256'], batch_sha256=batch_sha, horizon=design.HORIZON)
+                anchor = {'unit': unit, 'run_id': remote_receipt['claim']['run_id'],
+                          'receipt_sha256': result['receipt_sha256'], 'native_head': result['receipt']['native_head']}
+                path = anchors / (unit + '.json')
+                path.parent.mkdir(parents=True, exist_ok=True)
+                write_once(path, anchor)
+                rows[unit].update(status=result['receipt']['status'], anchor=anchor, custody='ANCHOR_PENDING')
+                ack = publish_anchor(path, anchor)
+                demand(type(ack) is dict and type(ack.get('artifact_id')) is int and ack['artifact_id'] > 0
+                       and ack.get('run_id') == anchor['run_id'] and ack.get('unit') == unit
+                       and ack.get('downloaded_anchor_sha256') == sha256(path.read_bytes()).hexdigest(),
+                       'remote anchor not acknowledged; stop before next unit')
+                rows[unit].update(custody='ANCHOR_ACKNOWLEDGED', acknowledgment=ack)
+                demand(result['receipt']['status'] == 'NATIVE_TERMINAL', 'native/storage interruption; no retry')
+    finally:
+        write_once(root / 'DISPOSITIONS.json', list(rows.values()))
+    return list(rows.values())
+
+
+def launch_once(writer, directory, *, ci_run, delta, publish_anchor, preserve_raw):
+    """Explicit in-process orchestration; never called by the read-only workflow.
+
+    Production adapters must be source-reviewed and preserve original/partial
+    raw bytes remotely. A failure still invokes preservation and never restarts.
+    """
+    demand(callable(publish_anchor) and callable(preserve_raw), 'real custody adapters required')
+    report = audit_live(writer, context(), ci_run=ci_run, delta=delta)
+    demand(not report['blockers'], 'live preflight blocked: ' + ','.join(report['blockers']))
+    from i3.lab.perception_return_dev_allocation import allocation_bytes
+    m = frozen.read_manifest(frozen.MANIFEST.read_bytes())
+    allocation = allocation_bytes()
+    try:
+        lease = consume_once(writer, report, allocation, directory)
+    except Exception:
+        # Pending/ambiguous claims go to the fallback, never authorize raw/cold publication.
+        preserve_raw(Path(directory), None, m['custody'])
+        raise
+    try:
+        return run_bound_units(m, allocation, directory, lease, publish_anchor=publish_anchor)
+    finally:
+        # Custody failure propagates; no caller may infer a retry from it.
+        preserve_raw(Path(directory), lease.receipt, m['custody'])
+
+
+def remote_delta(api, artifact_id, expected_sha):
+    demand(type(artifact_id) is int and artifact_id > 0
+           and isinstance(expected_sha, str) and re.fullmatch(r'[0-9a-f]{64}', expected_sha),
+           'exact exclusion-delta artifact and content hash required')
+    metadata = api.get(f'/actions/artifacts/{artifact_id}')
+    demand(metadata.get('id') == artifact_id and metadata.get('expired') is False,
+           'delta artifact unavailable')
+    raw = api.get(f'/actions/artifacts/{artifact_id}/zip', binary=True)
+    demand(metadata.get('digest') == 'sha256:' + sha256(raw).hexdigest(), 'delta ZIP digest differs')
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        demand(z.namelist() == ['EXCLUSION_DELTA.json'] and z.infolist()[0].file_size <= 2000000,
+               'delta artifact must contain exactly one bounded receipt')
+        data = z.read('EXCLUSION_DELTA.json')
+    demand(sha256(data).hexdigest() == expected_sha, 'delta receipt hash differs')
+    return data
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description='GET-only live preflight; no consume/execute CLI')
+    p.add_argument('--output', type=Path, required=True)
+    p.add_argument('--ci-run', type=int)
+    p.add_argument('--delta', type=Path)
+    p.add_argument('--delta-artifact', type=int)
+    p.add_argument('--delta-sha256')
+    args = p.parse_args(argv)
+    api = GitHubRead(os.environ.get('GITHUB_TOKEN'), os.environ.get('F1L_PROTECTION_AUDIT_TOKEN'))
+    demand(not (args.delta and args.delta_artifact), 'choose one delta source')
+    delta = args.delta.read_bytes() if args.delta else None
+    delta_error = None
+    if args.delta_artifact:
+        try:
+            delta = remote_delta(api, args.delta_artifact, args.delta_sha256)
+        except (ValueError, KeyError, TypeError, RemoteError, zipfile.BadZipFile) as exc:
+            delta_error = str(exc)
+    report = audit_live(api, context(), ci_run=args.ci_run, delta=delta)
+    if delta_error:
+        report['delta_retrieval_failure'] = delta_error
+    args.output.mkdir(exist_ok=False)
+    write_once(args.output / 'LIVE_PREFLIGHT.json', report)
+    name = 'RUN_BINDING.json' if report['binding'] else 'RUN_BINDING_PENDING.json'
+    write_once(args.output / name, report['binding'] or {
+        'schema': 'i3-return-v2-pending-binding/v1', 'admissible': False,
+        'available_context': report['context'], 'missing_or_failed': report['blockers']})
+    print(canonical({'status': report['status'], 'blockers': report['blockers'],
+                     'experimental_reservations': 0, 'worlds_started': 0}).decode())
+
+
+if __name__ == '__main__':
+    main()

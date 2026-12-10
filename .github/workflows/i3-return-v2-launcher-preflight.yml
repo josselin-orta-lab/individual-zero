@@ -1,0 +1,97 @@
+name: I3 return V2 launcher tests and read-only preflight
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/i3_return_v2_launch.py'
+      - 'tests/i3/test_return_v2_launch.py'
+      - 'tests/i3/test_return_v2_workflow_boundary.py'
+      - 'scripts/check_engine_repository.py'
+      - '.github/workflows/i3-return-v2-launcher-preflight.yml'
+  workflow_dispatch:
+    inputs:
+      launcher_ci_run:
+        description: 'Optional previously completed same-tree launcher test run ID'
+        type: string
+        required: false
+      delta_artifact_id:
+        description: 'Optional reviewed EXCLUSION_DELTA.json artifact in this repository'
+        type: string
+        required: false
+      delta_receipt_sha256:
+        description: 'Exact SHA-256 of the reviewed delta JSON bytes'
+        type: string
+        required: false
+
+# This workflow cannot consume a Git ref or publish a release.
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: i3-return-v2-readonly-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: false
+jobs:
+  launcher-tests:
+    name: launcher-tests (${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12']
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Test controls only, no candidate reservation or birth
+        run: |
+          python -m unittest discover -s tests/i3 -p test_return_v2_launch.py -v
+          python -m unittest discover -s tests/i3 -p test_return_v2_operational_manifest.py -v
+          python -m unittest discover -s tests/i3 -p test_return_v2_workflow_boundary.py -v
+
+  readonly-preflight:
+    needs: launcher-tests
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Record actual protection and custody using GET only
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          F1L_PROTECTION_AUDIT_TOKEN: ${{ secrets.F1L_PROTECTION_AUDIT_TOKEN }}
+          CI_RUN: ${{ inputs.launcher_ci_run }}
+          DELTA_ARTIFACT: ${{ inputs.delta_artifact_id }}
+          DELTA_SHA256: ${{ inputs.delta_receipt_sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=()
+          if [ -n "$CI_RUN" ]; then args+=(--ci-run "$CI_RUN"); fi
+          if [ -n "$DELTA_ARTIFACT" ]; then
+            args+=(--delta-artifact "$DELTA_ARTIFACT" --delta-sha256 "$DELTA_SHA256")
+          fi
+          python -m tools.i3_return_v2_launch --output "$RUNNER_TEMP/return-v2-preflight" "${args[@]}"
+      - name: Preserve the blocked or complete read-only report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: i3-return-v2-preflight-${{ github.run_id }}-attempt${{ github.run_attempt }}
+          path: ${{ runner.temp }}/return-v2-preflight/
+          if-no-files-found: error
+          retention-days: 90
