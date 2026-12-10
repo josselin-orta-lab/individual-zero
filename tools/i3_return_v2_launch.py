@@ -317,8 +317,9 @@ def audit_live(api, ctx, *, ci_run=None, delta=None):
         # GET matching-refs is not paginated; never silently truncate it locally.
         rows = api.get('/git/matching-refs/heads/')
         demand(type(rows) is list and len({r['ref'] for r in rows}) == len(rows), 'invalid refs snapshot')
-        return {r['ref']: r['object']['sha'] for r in sorted(rows, key=lambda r: r['ref'])
-                if any(word in r['ref'].lower() for word in ('consumed', 'reservation', 'claim-once'))}
+        # Bind every branch, not just names guessed to be consumption markers.
+        # The reviewer classifies claims; an unfamiliar name cannot disappear.
+        return {r['ref']: r['object']['sha'] for r in sorted(rows, key=lambda r: r['ref'])}
     refs = check('operational_ref_snapshot', consumption_refs)
     delta_checked = check('exclusion_delta', lambda: check_delta(delta, ctx, refs, m)) if refs is not None else None
     def execution_context():
