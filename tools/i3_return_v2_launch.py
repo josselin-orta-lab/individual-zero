@@ -534,11 +534,18 @@ def main(argv=None):
     p.add_argument('--delta-artifact', type=int)
     p.add_argument('--delta-sha256')
     args = p.parse_args(argv)
+    if (args.delta_artifact is None) != (args.delta_sha256 is None):
+        p.error('--delta-artifact and --delta-sha256 must be supplied together')
+    if args.delta is not None and args.delta_artifact is not None:
+        p.error('choose one delta source')
+    if args.delta_artifact is not None and (
+        args.delta_artifact <= 0 or not re.fullmatch(r'[0-9a-f]{64}', args.delta_sha256)
+    ):
+        p.error('exact positive delta artifact ID and lowercase SHA-256 required')
     api = GitHubRead(os.environ.get('GITHUB_TOKEN'), os.environ.get('F1L_PROTECTION_AUDIT_TOKEN'))
-    demand(not (args.delta and args.delta_artifact), 'choose one delta source')
     delta = args.delta.read_bytes() if args.delta else None
     delta_error = None
-    if args.delta_artifact:
+    if args.delta_artifact is not None:
         try:
             delta = remote_delta(api, args.delta_artifact, args.delta_sha256)
         except (ValueError, KeyError, TypeError, RemoteError, zipfile.BadZipFile) as exc:

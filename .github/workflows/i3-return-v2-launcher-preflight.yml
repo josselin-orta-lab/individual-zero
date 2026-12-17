@@ -58,7 +58,7 @@ jobs:
 
   readonly-preflight:
     needs: launcher-tests
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
@@ -66,21 +66,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Record actual protection and custody using GET only
+      - name: Record unprivileged custody observations using GET only
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          F1L_PROTECTION_AUDIT_TOKEN: ${{ secrets.F1L_PROTECTION_AUDIT_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
           CI_RUN: ${{ inputs.launcher_ci_run }}
           DELTA_ARTIFACT: ${{ inputs.delta_artifact_id }}
           DELTA_SHA256: ${{ inputs.delta_receipt_sha256 }}
         shell: bash
         run: |
           set -euo pipefail
+          if [[ -n "$DELTA_ARTIFACT" && -z "$DELTA_SHA256" ]] || [[ -z "$DELTA_ARTIFACT" && -n "$DELTA_SHA256" ]]; then
+            printf "%s\n" "Provide both delta artifact ID and SHA-256, or neither." >&2
+            exit 2
+          fi
           args=()
           if [ -n "$CI_RUN" ]; then args+=(--ci-run "$CI_RUN"); fi
           if [ -n "$DELTA_ARTIFACT" ]; then
