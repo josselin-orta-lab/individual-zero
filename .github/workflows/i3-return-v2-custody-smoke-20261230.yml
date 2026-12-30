@@ -1,6 +1,8 @@
-name: I3 custody SDK synthetic smoke only
-# Separate engineering transport test. No native engine, cohort, reservation,
-# candidate coordinates or release. No historical workflow is modified.
+name: I3 custody SDK existing synthetic artifacts readback only
+# The first real upload workflow is preserved byte-for-byte in
+# archive/i3/workflows/i3-return-v2-custody-smoke-20261230-original.yml.
+# This distinct diagnostic reads two existing synthetic artifacts: no native,
+# no new original upload, no World, no release, no historical experiment.
 on:
   push:
     branches: [main]
@@ -10,10 +12,10 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: i3-custody-sdk-smoke-${{ github.run_id }}
+  group: i3-custody-sdk-readback-${{ github.run_id }}
   cancel-in-progress: false
 jobs:
-  upload-and-readback:
+  existing-readback:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -23,29 +25,17 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Set up tested Node runtime
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: '24.24.0'
-      - name: Install exact audited SDK lock without lifecycle scripts
-        working-directory: tools/i3_return_v2_sdk
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          printf '%s  %s\n' '5efa15815bf2577ad391d5432580d46b2046bec683782fc19e5ea336b133035c' package.json 'e38bd7a7d1f64dc9b04eaa4fe9bfd4c56c5aba7344bb1330d81a9d22fa2288c6' package-lock.json | sha256sum --check
-          npm ci --ignore-scripts --no-audit --fund=false
-      - name: Upload two synthetic artifacts through the runtime SDK
-        uses: ./tools/i3_return_v2_sdk
-      - name: Independently read metadata and exact archive bytes
+      - name: Re-read two exact existing synthetic artifact ZIPs
         env:
           CUSTODY_READ_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          PYTHONPATH=src:. python3 -B -m tools.i3_return_v2_custody_smoke_readback
-      - name: Retain the readback receipt only
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          PYTHONPATH=src:. python3 -B -m tools.i3_return_v2_custody_smoke_existing
+      - name: Retain the diagnostic receipt only
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: i3-custody-smoke-${{ github.run_id }}-attempt1-receipt
-          path: ${{ runner.temp }}/i3-custody-smoke-${{ github.run_id }}/SMOKE_RECEIPT.json
+          name: i3-custody-existing-readback-${{ github.run_id }}-attempt1-receipt
+          path: ${{ runner.temp }}/i3-custody-existing-readback-${{ github.run_id }}/READBACK_RECEIPT.json
           retention-days: 90
           if-no-files-found: error

@@ -12,7 +12,10 @@ class SmokeTests(unittest.TestCase):
         name="i3-return-v2-custody-smoke-20261230.yml"
         self.assertEqual(unexpected_workflows([Path(name)],active_ci="i1-current.yml"),[])
         self.assertEqual(unexpected_workflows([Path("i3-return-v2-custody-smoke-other.yml")],active_ci="i1-current.yml"),["i3-return-v2-custody-smoke-other.yml"])
-        text=(ROOT/".github/workflows"/name).read_text()
+        archive=ROOT/"archive/i3/workflows/i3-return-v2-custody-smoke-20261230-original.yml"
+        raw=archive.read_bytes()
+        self.assertEqual(hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest(),"87e209a6e9eeee9268018b97a198fbbfaf94cbd3")
+        text=raw.decode()
         header=text.split("\njobs:\n")[0]
         self.assertIn("  push:\n    branches: [main]\n    paths:\n      - '.github/workflows/"+name+"'",header)
         self.assertIn("  contents: read\n  actions: read",header)
@@ -29,6 +32,18 @@ class SmokeTests(unittest.TestCase):
         action=(ROOT/"tools/i3_return_v2_sdk/action.yml").read_text()
         self.assertIn("  using: node24\n  main: smoke_action.mjs",action)
         self.assertIn("native:\"NOT_RUN\"",(ROOT/"tools/i3_return_v2_sdk/smoke_action.mjs").read_text())
+    def test_readonly_diagnostic_scope(self):
+        text=(ROOT/".github/workflows/i3-return-v2-custody-smoke-20261230.yml").read_text()
+        header=text.split("\njobs:\n")[0]
+        self.assertIn("  push:\n    branches: [main]\n    paths:\n      - '.github/workflows/i3-return-v2-custody-smoke-20261230.yml'",header)
+        self.assertIn("  contents: read\n  actions: read",header)
+        active="\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+        self.assertIn("github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1",active)
+        self.assertIn("tools.i3_return_v2_custody_smoke_existing",active)
+        self.assertIn("CUSTODY_READ_TOKEN: ${{ github.token }}",active)
+        self.assertNotIn("uses: ./tools/i3_return_v2_sdk",active)
+        for marker in ("pull_request","workflow_dispatch","secrets.","contents: write","actions: write","GITHUB_ENV","run_life","launch_once","consume_once","reservation","npm ci"):
+            self.assertNotIn(marker,active)
     def test_disjoint_names(self):
         if shutil.which("node") is None:self.skipTest("Node runtime unavailable")
         subprocess.run(["node",str(Path(__file__).with_name("return_v2_sdk_smoke.test.mjs"))],check=True,timeout=30)
