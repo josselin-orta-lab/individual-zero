@@ -23,9 +23,9 @@ class CustodyTests(unittest.TestCase):
             p=Path(d);source=p/"anchor.json";source.write_bytes(b"synthetic anchor")
             helper=p/"helper.mjs";lock=p/"package-lock.json";lock.write_text("{}")
             env={"GITHUB_ACTIONS":"true","GITHUB_REPOSITORY":"josselin-orta-lab/individual-zero","GITHUB_REF":"refs/heads/main","GITHUB_RUN_ATTEMPT":"1","GITHUB_RUN_ID":str(run_id),"GITHUB_SHA":head,"RUNNER_TEMP":d,"ACTIONS_RUNTIME_TOKEN":"fictional-token","ACTIONS_RESULTS_URL":"https://results-receiver.actions.githubusercontent.com/","GITHUB_TOKEN":"fictional-write-token","F1L_PROTECTION_AUDIT_TOKEN":"fictional-admin","UNRELATED_SECRET":"fictional-other","NODE_OPTIONS":"unexpected"}
-            def bridge(code=helper_text,timeout=5):
+            def bridge(code=helper_text,timeout=5,phase="anchor"):
                 helper.write_text(code)
-                return SDKBridge(node,helper,sha256(helper.read_bytes()).hexdigest(),sha256(lock.read_bytes()).hexdigest(),env,run_id=run_id,head=head,timeout=timeout)
+                return SDKBridge(node,helper,sha256(helper.read_bytes()).hexdigest(),sha256(lock.read_bytes()).hexdigest(),env,run_id=run_id,head=head,timeout=timeout,phase=phase)
             def denied(fn,label):
                 try:fn()
                 except PermissionError:print("DENIED",label)
@@ -43,4 +43,15 @@ class CustodyTests(unittest.TestCase):
             for url in ("https://example.invalid","https://results-receiver.actions.githubusercontent.com.example.invalid","http://results-receiver.actions.githubusercontent.com","https://evil@results-receiver.actions.githubusercontent.com"):
                 helper.write_text(helper_text);lock.write_text("{}")
                 denied(lambda:SDKBridge(node,helper,sha256(helper.read_bytes()).hexdigest(),sha256(lock.read_bytes()).hexdigest(),{**env,"ACTIONS_RESULTS_URL":url},run_id=run_id,head=head),"foreign endpoint")
-            print("PASS 1 positive; 18 refusals; real subprocess, no SDK upload")
+            alt=p/"fallback.tar.gz";alt.write_bytes(b"synthetic fallback")
+            fn=f"i3-return-v2-{run_id}-attempt1-fallback-raw"
+            b=bridge(phase="fallback");assert b(fn,alt)["id"]==42
+            denied(lambda:b(fn,alt),"fallback repeat")
+            b=bridge();denied(lambda:b(fn,alt),"anchor cannot fallback")
+            b=bridge(phase="fallback");denied(lambda:b(name,source),"fallback cannot anchor")
+            print("PASS 2 positives; 21 refusals; real subprocess, no SDK upload")
+    def test_actual_sdk_helper_contract(self):
+        if shutil.which("node") is None:self.skipTest("Node runtime unavailable")
+        import subprocess
+        test=Path(__file__).with_name("return_v2_sdk_helper.test.mjs")
+        subprocess.run(["node",str(test)],check=True,timeout=30)

@@ -1,0 +1,1 @@
+{"name":"i3-return-anchor-dev","version":"0.0.0","private":true,"type":"module","dependencies":{"@actions/artifact":"6.3.1"},"overrides":{"glob":{".":"14.0.6","minimatch":"11.0.25"}}}

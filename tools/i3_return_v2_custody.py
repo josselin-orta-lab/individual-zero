@@ -92,3 +92,33 @@ class ReturnCustody:
         except BaseException:
             if not self.fallback_called:self._fallback('RAW_PRESERVATION_STOPPED')
             raise
+
+def actions_custody(*,root,output,fallback_output,evidence_bundle,run_id,launcher_commit,
+                    reader,asset_token,writer_factory,journal,node,helper,helper_sha,lock_sha,env):
+    """Assemble explicitly scoped first-attempt adapters; no network or native calls here.
+
+    A stopped anchor bridge cannot be reused for a fallback. The latter gets
+    its own single permitted name, private staging and no publication authority.
+    Runtime credential and repository GET credential are separate.
+    """
+    from functools import partial
+    from tools.i3_return_v2_custody_anchor import AnchorPublisher
+    from tools.i3_return_v2_custody_fallback import FallbackPublisher
+    from tools.i3_return_v2_custody_http import download_actions_zip
+    from tools.i3_return_v2_custody_sdk_bridge import SDKBridge
+    root,output,fallback_output=map(Path,(root,output,fallback_output))
+    need(fallback_output.is_absolute() and not fallback_output.exists() and not fallback_output.is_symlink()
+         and all(p!=fallback_output and p not in fallback_output.parents and fallback_output not in p.parents
+                 for p in (root,output)),'separate fallback output required')
+    need(type(asset_token) is str and bool(asset_token) and asset_token!=env.get('ACTIONS_RUNTIME_TOKEN'),
+         'separate repository read credential required')
+    common=dict(run_id=run_id,head=launcher_commit)
+    anchor_bridge=SDKBridge(node,helper,helper_sha,lock_sha,env,**common,phase='anchor')
+    fallback_bridge=SDKBridge(node,helper,helper_sha,lock_sha,env,**common,phase='fallback',timeout=180)
+    download=partial(download_actions_zip,asset_token)
+    fallback=FallbackPublisher(folder=fallback_output,api=reader,upload=fallback_bridge,download=download,**common)
+    anchor=AnchorPublisher(reader,anchor_bridge,attempt=1,download=download,**common)
+    preserve=ReturnCustody(root=root,output=output,evidence_bundle=evidence_bundle,
+        run_id=run_id,launcher_commit=launcher_commit,release_api=ReleaseRead(reader,asset_token),
+        writer_factory=writer_factory,fallback=fallback,journal=journal)
+    return anchor,preserve
