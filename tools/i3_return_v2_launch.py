@@ -268,6 +268,10 @@ RUN_LIFE_DEV_MARKERS = {
         'docs/research/studies/i3-native-funding-boundary-dev-20261230/CONSUMED_ONCE.json',
         'i3-funding-boundary-consumed/v1', 16,
         'c46f0f390542338680f5ab37e936fdfc267f809d2e1e1a45834312c39c7e7420'),
+    'refs/heads/i3-dev-decision-boundary-20261230-consumed-once': (
+        'docs/research/studies/i3-native-decision-boundary-dev-20261230/CONSUMED_ONCE.json',
+        'i3-decision-boundary-consumed/v1', 16,
+        '713d28ce02ab70b09f3062e9c1131def2d878418eee847e290889544816ef7fb'),
 }
 
 def check_run_life_delta(d, refs, m, api):
