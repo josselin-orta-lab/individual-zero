@@ -13,7 +13,9 @@ The following six historical jobs were already disabled with the literal gate `i
 - `stage2-realstate-fork-24-exploratory-once`
 - `stage2-next-decision-24-exploratory-once`
 
-The [live workflow](../../../.github/workflows/i3-proposal-checks.yml) retains its original PR/push filters, permissions, cancellation behavior and **all 22 other jobs byte-identically**. The source-pinned [static test](../../../tests/i3/test_workflow_archive.py) rejects archive tampering, changed historical triggers, modifications of surviving jobs and restored one-shot jobs.
+At the 16 November retirement, the [live workflow](../../../.github/workflows/i3-proposal-checks.yml) retained its original PR/push filters, permissions, cancellation behavior and **all 22 other jobs byte-identically**. The source-pinned [static test](../../../tests/i3/test_workflow_archive.py) rejects archive tampering, changed historical triggers, unlisted modifications of surviving jobs and restored one-shot jobs.
+
+**30 December 2026 — repeatable software CI only.** [Run 52854451504](https://github.com/josselin-orta-lab/individual-zero/actions/runs/52854451504), attempt 1, passed Python 3.11 but Python 3.12 reached the ten-minute job limit before the complete test suite finished. The sole admitted live-job delta is the `software` job's `timeout-minutes: 10` to `20`. Its complete tests, matrix, inputs, execution condition and permissions are unchanged. The static guard derives the expected software job from the frozen original by that exact single substitution, and continues to compare the other 21 jobs and the event header byte-identically. The archived YAML blob is unchanged; no native study, historical trigger or scientific allocation is authorized by this maintenance.
 
 No job in this archive may be copied back to a live workflow to get another scientific life. An entirely new study would need its own preregistration, exact source/seed allocation, authority, technical gates, original evidence and non-retry contract.
 
