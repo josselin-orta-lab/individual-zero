@@ -276,6 +276,10 @@ RUN_LIFE_DEV_MARKERS = {
         'docs/research/studies/i3-native-funded-prefix-dev-20261230/CONSUMED_ONCE.json',
         'i3-funded-prefix-consumed/v1', 32,
         'b0fbbe354c6de2f62b4471aff1fba45d3f539d33bb7d67b584a27043aaad3540'),
+    'refs/heads/i3-dev-learning-transition-20261230-consumed-once': (
+        'docs/research/studies/i3-native-learning-transition-dev-20261230/CONSUMED_ONCE.json',
+        'i3-learning-transition-consumed/v1', 24,
+        '9fac5c2102f3c1d850062b087bed3b8e3c4f61518c15adc0ee473b7fb1bbbcb0'),
 }
 
 def check_run_life_delta(d, refs, m, api):
