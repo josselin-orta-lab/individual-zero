@@ -17,6 +17,8 @@ from i3.runtime.provenance import build_manifest, digest
 from i3.modules.mind import Mind
 from i3.modules.world import World, WorldSpec
 
+from i3.runtime.personal_transition_admission import POLICIES as PRIVATE_TRANSITION_POLICIES
+
 REPLAY_GATE_POLICIES = {"p13_replay_gate_v1": "gate",
                         "p13_replay_gate_zero_perceived_cost_v1": "zero_perceived_cost",
                         "p13_replay_gate_random_equal_mean_v1": "random_equal_mean",
@@ -49,7 +51,7 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
             "personal_shared_prior_candidate_i_v1",
             "personal_shared_prior_candidate_i_omega0_ablation_v1",
             "candidate_f_shadow_upper_cost_reference_controller_v1",
-            *REPLAY_GATE_POLICIES):
+            *REPLAY_GATE_POLICIES, *PRIVATE_TRANSITION_POLICIES):
         raise ValueError("unknown decision policy")
     admission_receipt = None
     if decision_policy in REPLAY_GATE_POLICIES:
@@ -58,8 +60,17 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
         # the guard until an explicit owner lift.
         from i3.runtime.admission import verify as verify_admission
         admission_receipt = verify_admission(admission, spec)
+    elif decision_policy in PRIVATE_TRANSITION_POLICIES:
+        from i3.runtime.personal_transition_admission import Ticket, PROTOCOL as PRIVATE_PROTOCOL
+        if type(admission) is not Ticket or protocol != PRIVATE_PROTOCOL:
+            raise PermissionError("private DEV policy requires exact prospective admission")
+        if keep_trace is not True or observer_decision_diagnostics is not True or observer_full_competition is not True:
+            raise PermissionError("private DEV policy requires complete native and competition trace")
+        if any((observer_resource_acquisition, observer_replay_water,
+                observer_realstate_content_fork, observer_next_decision_replay)):
+            raise PermissionError("private DEV policy forbids other observer interventions")
     elif admission is not None:
-        raise ValueError("admission tickets are only defined for replay-gate policies")
+        raise ValueError("admission tickets are only defined for guarded policies")
     if decision_policy != "reference" and (
             learning_mode != "normal" or effect_readout != "full" or
             score_addend_mode != "normal"):
@@ -114,6 +125,14 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
     if type(horizon) is not int or horizon < 1:
         raise ValueError("positive integer horizon required")
     manifest = build_manifest(genome, spec, life_seed, horizon, protocol)
+    if decision_policy in PRIVATE_TRANSITION_POLICIES:
+        from i3.runtime.personal_transition_admission import enter as enter_private
+        admission_receipt = enter_private(admission, manifest, decision_policy)
+        manifest["experimental_policy"] = {
+            "name": decision_policy, "mode": PRIVATE_TRANSITION_POLICIES[decision_policy],
+            "scope": "INTERNAL_DEV_NO_SCIENTIFIC_ADMISSION",
+            "admission": admission_receipt}
+
     if decision_policy in REPLAY_GATE_POLICIES:
         manifest["experimental_policy"] = {
             "name": decision_policy, "mode": REPLAY_GATE_POLICIES[decision_policy],
@@ -271,6 +290,10 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
     totals = {c: {k: 0.0 for k in ("requested", "paid", "unpaid")}
               for c in ("energy", "vigilance")}
     shortfall_steps = 0
+    private_transition_chain = None
+    if decision_policy in PRIVATE_TRANSITION_POLICIES:
+        from i3.runtime.personal_transition_observer import SettlementChain
+        private_transition_chain = SettlementChain(manifest_id, admission_receipt)
     world = World(spec)
     replay_water_observer = None
     if observer_replay_water:
@@ -321,6 +344,10 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
         from i3.archive.stage1.modules.candidate_f_upper_cost_reference_controller import (
             CandidateFUpperCostReferenceController)
         mind_type = CandidateFUpperCostReferenceController
+    elif decision_policy in PRIVATE_TRANSITION_POLICIES:
+        from i3.modules.personal_transition_dev_mind import PersonalTransitionDevMind
+        mind_type = PersonalTransitionDevMind
+        mind_kwargs["mode"] = PRIVATE_TRANSITION_POLICIES[decision_policy]
     elif decision_policy in REPLAY_GATE_POLICIES:
         from i3.modules.p13_replay_gate_mind import P13ReplayGateMind
         mind_type = P13ReplayGateMind
@@ -364,9 +391,13 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
         t0 = time.perf_counter()
         allowance = CognitiveBudget(world.body, world.laws)
         capture = world.capture()
+        if private_transition_chain is not None:
+            private_transition_chain.before_decision(mind, world, capture)
         if next_decision_observer is not None:
             next_decision_observer.before_decision(capture,world.laws)
         action, param, work, info = mind.decide(capture, allowance)
+        if private_transition_chain is not None:
+            private_transition_chain.after_decision(mind, info)
         if next_decision_observer is not None:
             next_decision_observer.after_decision(action,param,work,info)
         if competition_trace is not None:
@@ -495,6 +526,8 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
         evidence_head = digest({"previous": evidence_head, "record": record,
                                 "work": asdict(work), "accounting": accounting,
                                 "funding_phases": phases})
+        if private_transition_chain is not None:
+            private_transition_chain.after_settlement(mind, world, info, world.t, evidence_head)
         if keep_trace:
             record["cognitive_work"] = asdict(work)
             record["cognitive_accounting"] = accounting
@@ -806,6 +839,10 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
     out["evidence_head"] = digest({"previous": evidence_head,
                                    "terminal": out["terminal"],
                                    "accounting": out["cognitive_accounting"]})
+    if private_transition_chain is not None:
+        out["experimental_policy"] = dict(manifest["experimental_policy"])
+        out["private_transition_settlement"] = private_transition_chain.finish(
+            out["evidence_head"], out["terminal"], steps)
     if keep_trace:
         out["trace"] = trace
     out["run_elapsed_ms"] = round(1000.0 * (time.perf_counter() - started), 4)

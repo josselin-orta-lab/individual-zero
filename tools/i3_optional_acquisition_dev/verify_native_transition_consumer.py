@@ -7,10 +7,10 @@ from tools.i3_optional_acquisition_dev.verify_gate import need,num,unit,add,bill
 ZERO={k:0 for k in WORK};STORE=ZERO|{'cycles':1,'memory_items':4};APP=ZERO|{'cycles':1};SCAN=ZERO|{'cycles':1,'memory_items':26};CAP=8;MIN=2;TARGET='goto-boire:0,0'
 def work(w):need(type(w) is dict and set(w)==set(WORK) and all(type(v) is int and v>=0 for v in w.values()),'invalid decision work');return w
 
-def verify(rows):
+def _verify(rows,scope):
     slots=[(0,False,False)]*CAP;cursor=0;epoch=0;stamp=None;mode=None;reads=applied=changed=settled=stores=0
     for row in rows:
-        need(set(row)=={'action','param','work','info','world_accounting'},'fixture decision row');info=row['info'];r=info['dev_personal_transition'];need(r['scope']=='UNREGISTERED_DEV_DECISION_FIXTURE_ONLY' and r['world_settlement']=='NOT_ESTABLISHED' and r['mode'] in ('visible','masked'),'scope differs');mode=r['mode'] if mode is None else mode;need(mode==r['mode'],'mode drift')
+        need(set(row)=={'action','param','work','info','world_accounting'},'fixture decision row');info=row['info'];r=info['dev_personal_transition'];need(r['scope']==scope and r['world_settlement']=='NOT_ESTABLISHED' and r['mode'] in ('visible','masked'),'scope differs');mode=r['mode'] if mode is None else mode;need(mode==r['mode'],'mode drift')
         l=r['laws'];need(l['version']=='i3-body-laws-v2' and all(num(x) and x>=0 for k,x in l.items() if k!='version'),'invalid body laws');body=r['body'];need(len(body)==5 and all(num(x) and 0<=x<=100 for x in body),'invalid body');base=work(r['base_declared']);total=work(row['work']);need(base['cycles']==3 and base['simulated_steps']==base['replays']==0 and base['memory_items']>2 and r['total_work']==total and projection(body,l,total) is not None,'base/actual allowance differs');paid=projection(body,l,base) is not None
         if not paid:need(r['refresh']=='UNFUNDED' and total==ZERO and info['funding']=='NO_PROCESSING_BUDGET' and row['action'] is None and 'memory' not in r and 'optional' not in r,'unfunded processing invented evidence')
         else:
@@ -41,4 +41,11 @@ def verify(rows):
             need(set(acct)=={'energy','vigilance'},'accounting channels')
             for k,price in zip(('energy','vigilance'),bill(l,total)):need(acct[k]=={'requested':price,'paid':price,'unpaid':0.},'actual synthetic World debit differs')
             settled+=1
-    return {'status':'VERIFIED_SYNTHETIC_UNREGISTERED_DECISION_RECEIPTS','mode':mode,'paid_refreshes':epoch,'stored_transitions':stores,'actual_paid_reads':reads,'content_applied_scores':applied,'changed_branch_mix_scores':changed,'direct_world_settlements':settled,'native_life':'NOT_RUN','scientific_verdict':'NOT_ISSUED'}
+    return {'status':'VERIFIED_SYNTHETIC_UNREGISTERED_DECISION_RECEIPTS' if scope=='UNREGISTERED_DEV_DECISION_FIXTURE_ONLY' else 'VERIFIED_REGISTERED_DEV_RECEIPT_SEMANTICS_ONLY','mode':mode,'paid_refreshes':epoch,'stored_transitions':stores,'actual_paid_reads':reads,'content_applied_scores':applied,'changed_branch_mix_scores':changed,'direct_world_settlements':settled,'native_life':'NOT_RUN' if scope=='UNREGISTERED_DEV_DECISION_FIXTURE_ONLY' else 'BOUND_ORIGINAL_REQUIRES_SEPARATE_CUSTODY_VERIFICATION','scientific_verdict':'NOT_ISSUED'}
+
+def verify(rows):
+    return _verify(rows,'UNREGISTERED_DEV_DECISION_FIXTURE_ONLY')
+
+def verify_registered(rows):
+    # Explicit registered DEV receipt schema; not interchangeable with fixtures.
+    return _verify(rows,'INTERNAL_DEV_PERSONAL_TRANSITION_DECISION')
