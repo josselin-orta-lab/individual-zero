@@ -307,6 +307,10 @@ PAIRED_RUN_LIFE_DEV_MARKERS = {
         'docs/research/studies/i3-native-history-return-support-dev-20261230/CONSUMED_ONCE.json',
         'i3-history-return-support-consumed/v1', 16,
         'ec5d50ebf182315eb42d1216d645d4fe02756cd004bf8f5fc5406dbff0959eff'),
+    'refs/heads/i3-dev-history-mixed-support-20261230-consumed-once': (
+        'docs/research/studies/i3-native-history-mixed-support-dev-20261230/CONSUMED_ONCE.json',
+        'i3-history-mixed-support-consumed/v1', 16,
+        '72da5713329aabc9858ac168763d4c578ee8d885e7eda079d7960e3cb6b6f80b'),
 }
 PAIRED_SCOPE='INTERNAL_NATIVE_RUN_LIFE_MATCHED_PAIR_COORDINATES_NOT_SQLITE_BIRTH_INDICES'
 
@@ -360,6 +364,9 @@ def check_run_life_delta(d, refs, m, api):
             elif ref=='refs/heads/i3-dev-history-return-support-20261230-consumed-once':
                 from tools.i3_history_return_support_dev.roster import assigned as project,check_plan_pairs,check_roster
                 plan_schema='i3-native-history-return-support-dev-20261230/v1'
+            elif ref=='refs/heads/i3-dev-history-mixed-support-20261230-consumed-once':
+                from tools.i3_history_mixed_support_dev.roster import assigned as project,check_plan_pairs,check_roster
+                plan_schema='i3-native-history-mixed-support-dev-20261230/v1'
             else:raise ValueError('unclassified paired namespace')
             plan_path=path.removesuffix('CONSUMED_ONCE.json')+'PLAN.json';plan_reply=api.get('/contents/'+plan_path+'?ref='+commit)
             demand(plan_reply.get('encoding')=='base64' and plan_reply.get('path')==plan_path,'paired plan path differs')
