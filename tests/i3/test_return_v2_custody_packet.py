@@ -5,7 +5,7 @@ from pathlib import Path
 from tools.i3_return_v2_custody_packet import *
 from tools.i3_return_v2_custody_packet import _strict
 from tools import i3_return_v2_operational_manifest as f
-from i3.lab.perception_return_dev_allocation import allocation_bytes
+from test_return_v2_launch import frozen_allocation_fixture as allocation_bytes
 
 class CustodyTests(unittest.TestCase):
     def test_isolated_controls(self):
