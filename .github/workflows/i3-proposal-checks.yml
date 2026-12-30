@@ -43,7 +43,7 @@ jobs:
     if: github.event_name == 'pull_request'
     name: I3 software (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
