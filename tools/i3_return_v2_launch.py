@@ -290,12 +290,26 @@ RUN_LIFE_DEV_MARKERS = {
         'a2b12a9dd0d2bf21cd6de69abcaac567518c6d860f1832ff118068b8ee6a31fe'),
 }
 
+
+# Distinct deliberately matched DEV namespace; unlike ordinary run_life markers,
+# a seed may occur exactly twice ONLY inside a preassigned explicit pair. The
+# exact plan is independently read from the consumed commit and pinned by SHA.
+PAIRED_RUN_LIFE_DEV_MARKERS = {
+    'refs/heads/i3-dev-history-profile-pair-20261230-consumed-once': (
+        'docs/research/studies/i3-native-history-profile-pair-dev-20261230/CONSUMED_ONCE.json',
+        'i3-history-profile-pair-consumed/v1', 16,
+        '312da7eb36a39e9e6720345ec4810ac85f7c7fdd0f8426ea1a7ed0350d4ab209'),
+}
+PAIRED_SCOPE='INTERNAL_NATIVE_RUN_LIFE_MATCHED_PAIR_COORDINATES_NOT_SQLITE_BIRTH_INDICES'
+
 def check_run_life_delta(d, refs, m, api):
     records = d.get('additional_internal_run_life_claims', [])
     demand(type(records) is list, 'invalid run_life claim records')
-    expected = set(refs).intersection(RUN_LIFE_DEV_MARKERS)
+    catalog=set(RUN_LIFE_DEV_MARKERS)|set(PAIRED_RUN_LIFE_DEV_MARKERS)
+    demand(not set(RUN_LIFE_DEV_MARKERS).intersection(PAIRED_RUN_LIFE_DEV_MARKERS),'overlapping marker catalogs')
+    expected = set(refs).intersection(catalog)
     unknown = {ref for ref in refs if ref.startswith('refs/heads/i3-dev-')
-               and ref.endswith('-consumed-once') and ref not in RUN_LIFE_DEV_MARKERS and ref != REF}
+               and ref.endswith('-consumed-once') and ref not in catalog and ref != REF}
     demand(not unknown, 'unclassified internal DEV consumption marker')
     seen = set()
     occupied = set()
@@ -306,11 +320,12 @@ def check_run_life_delta(d, refs, m, api):
         demand(type(ref) is str and ref in expected and ref not in seen and api is not None,
                'foreign/duplicate/unread run_life claim')
         seen.add(ref)
-        path, schema, count, plan_sha = RUN_LIFE_DEV_MARKERS[ref]
+        paired=ref in PAIRED_RUN_LIFE_DEV_MARKERS
+        path, schema, count, plan_sha = (PAIRED_RUN_LIFE_DEV_MARKERS if paired else RUN_LIFE_DEV_MARKERS)[ref]
         commit = rec['marker_commit']
         demand(type(commit) is str and HEX.fullmatch(commit) and refs[ref] == commit
                and rec['manifest_sha256'] == plan_sha
-               and rec['scope'] == 'INTERNAL_NATIVE_RUN_LIFE_STUDY_COORDINATES_NOT_SQLITE_BIRTH_INDICES',
+               and rec['scope'] == (PAIRED_SCOPE if paired else 'INTERNAL_NATIVE_RUN_LIFE_STUDY_COORDINATES_NOT_SQLITE_BIRTH_INDICES'),
                'run_life claim binding differs')
         result = api.get('/contents/' + path + '?ref=' + commit)
         demand(result.get('encoding') == 'base64' and result.get('path') == path,
@@ -327,6 +342,14 @@ def check_run_life_delta(d, refs, m, api):
                and marker.get('assigned') == rec['assigned'], 'run_life marker coordinates differ')
         assigned=rec['assigned']
         demand(type(assigned) is list and len(assigned)==count, 'run_life roster differs')
+        if paired:
+            from tools.i3_history_profile_pair_dev.roster import assigned as project,check_plan_pairs,check_roster
+            plan_path=path.removesuffix('CONSUMED_ONCE.json')+'PLAN.json';plan_reply=api.get('/contents/'+plan_path+'?ref='+commit)
+            demand(plan_reply.get('encoding')=='base64' and plan_reply.get('path')==plan_path,'paired plan path differs')
+            plan_raw=base64.b64decode(plan_reply['content']);demand(plan_reply.get('sha')==sha1(b'blob '+str(len(plan_raw)).encode()+b'\0'+plan_raw).hexdigest() and sha256(plan_raw).hexdigest()==plan_sha,'paired plan byte identity differs')
+            plan=frozen._json(plan_raw);demand(plan_raw==canonical(plan)+b'\n' and plan.get('schema')=='i3-native-history-profile-pair-dev-20261230/v1' and plan.get('engine_source_commit')==marker['source_commit'] and project(plan['units'])==assigned,'paired plan/marker roster differs')
+            coords=check_plan_pairs(plan);demand(coords==check_roster(assigned) and not occupied.intersection(coords),'paired coordinate overlap');occupied.update(coords)
+            continue
         units=set()
         for row in assigned:
             demand(type(row) is dict and set(row)=={'unit','index','seed'} and type(row['unit']) is str
