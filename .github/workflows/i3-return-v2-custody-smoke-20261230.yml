@@ -1,8 +1,10 @@
-name: I3 custody SDK existing synthetic artifacts readback only
+name: I3 custody SDK existing synthetic artifacts media-type readback
 # The first real upload workflow is preserved byte-for-byte in
 # archive/i3/workflows/i3-return-v2-custody-smoke-20261230-original.yml.
 # This distinct diagnostic reads two existing synthetic artifacts: no native,
 # no new original upload, no World, no release, no historical experiment.
+# Prior diagnostic run 52780422974 returned API_HTTP_415 on archive GET.
+# New read-only probe uses the documented JSON media type for the redirect.
 on:
   push:
     branches: [main]
