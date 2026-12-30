@@ -100,3 +100,57 @@ class CustodyIntegrationTests(unittest.TestCase):
                     L.launch_once(writer,root,ci_run=123,delta=delta(),publish_anchor=Mock(),preserve_raw=c)
             fallback.assert_called_once_with(root,out,'RAW_PRESERVATION_STOPPED')
             self.assertEqual(api.calls,[])
+    def test_actions_factory_binds_distinct_bridges_and_fallback(self):
+        import shutil,os,zipfile
+        from hashlib import sha256
+        from tools.i3_return_v2_custody_anchor import REPO_ID
+        from i3.lab.perception_return_dev_allocation import allocation_bytes
+        if shutil.which("node") is None:self.skipTest("Node runtime unavailable")
+        with tempfile.TemporaryDirectory() as d:
+            base=Path(d);root=base/"run";out=base/"raw";fallback=base/"fallback"
+            bundle=base/"fixture.zip";bundle.write_bytes(b"NOT REAL INPUT")
+            helper=base/"helper.mjs";helper.write_text("// fixture only")
+            lock=base/"package-lock.json";lock.write_text("{}")
+            head="a"*40;run_id=321
+            env={"GITHUB_ACTIONS":"true","GITHUB_REPOSITORY":L.REPO,"GITHUB_REF":"refs/heads/main",
+                 "GITHUB_RUN_ATTEMPT":"1","GITHUB_RUN_ID":str(run_id),"GITHUB_SHA":head,
+                 "RUNNER_TEMP":d,"ACTIONS_RUNTIME_TOKEN":"fictional-runtime",
+                 "ACTIONS_RESULTS_URL":"https://results-receiver.actions.githubusercontent.com/"}
+            external=P.external_inputs(L.frozen.MANIFEST.read_bytes(),allocation_bytes())
+            input_receipt=P._strict(external["INPUT_SHA256.json"])
+            input_receipt["bundle_status"]="EXACT_BYTES_ONLY_RECHECK_REQUIRED"
+            external["INPUT_SHA256.json"]=P.canonical(input_receipt)
+            api=Mock();kwargs=dict(root=root,output=out,fallback_output=fallback,evidence_bundle=bundle,
+                 run_id=run_id,launcher_commit=head,reader=api,asset_token="fictional-read",
+                 writer_factory=Mock(),journal=Mock(),node=Path(shutil.which("node")).resolve(),
+                 helper=helper,helper_sha=sha256(helper.read_bytes()).hexdigest(),
+                 lock_sha=sha256(lock.read_bytes()).hexdigest(),env=env)
+            with self.assertRaises((ValueError,PermissionError,OSError)):
+                C.actions_custody(**kwargs) # real frozen verification cannot be replaced by fixture
+            with patch.object(L.frozen,"verify",return_value={"input_evidence":"BYTES_RECHECKED","launch_authority":"NONE"}),patch.object(P,"external_inputs",return_value=external):
+                anchor,c=C.actions_custody(**kwargs)
+                with self.assertRaises(PermissionError):C.actions_custody(**{**kwargs,"fallback_output":out})
+            self.assertIsNot(anchor.uploader,c.fallback.upload)
+            self.assertEqual(anchor.uploader.phase,"anchor")
+            self.assertEqual(c.fallback.upload.phase,"fallback")
+            self.assertEqual(c.fallback.upload.env["ACTIONS_RUNTIME_TOKEN"],"fictional-runtime")
+            self.assertNotIn("fictional-read",c.fallback.upload.env.values())
+            # Simulated SDK creates exactly the actual stopped-copy bytes; mocked HTTP readback.
+            source_zip=base/"stub.zip"
+            def upload(name,path):
+                with zipfile.ZipFile(source_zip,"x") as z:z.write(path,"fallback.tar.gz")
+                raw=source_zip.read_bytes();digest=P.H(raw)
+                api.get.return_value={"id":42,"name":name,"expired":False,"size_in_bytes":len(raw),"digest":"sha256:"+digest,
+                    "created_at":"2026-12-30T14:00:00Z","expires_at":"2027-03-30T14:00:00Z",
+                    "workflow_run":{"id":run_id,"head_sha":head,"head_branch":"main","repository_id":REPO_ID,"head_repository_id":REPO_ID}}
+                return {"id":42,"size":len(raw),"digest":digest}
+            def download(aid,p,size,digest):p.write_bytes(source_zip.read_bytes())
+            c.fallback.upload=upload;c.fallback.download=download
+            writer=Writer("ambiguous")
+            with patch.object(L,"context",return_value=ctx()),patch.object(L,"audit_live",return_value=preflight()),patch.object(L,"run_bound_units") as run:
+                with self.assertRaises(L.RemoteError):
+                    L.launch_once(writer,root,ci_run=123,delta=delta(),publish_anchor=anchor,preserve_raw=c)
+            run.assert_not_called();kwargs["writer_factory"].assert_not_called()
+            self.assertTrue((fallback/"FALLBACK_RECEIPT.json").is_file())
+            self.assertEqual(P._strict((fallback/"FALLBACK_RECEIPT.json").read_bytes())["publication_authority"],"NONE")
+            self.assertFalse(list(root.rglob("*.sqlite3")))

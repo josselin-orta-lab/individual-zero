@@ -108,3 +108,36 @@ class ReleaseRead:
         return self.L.all_pages(self.reader,path)
     def verify_asset(self,iid,size,digest):
         return readback_asset(self.asset_token,iid,size,digest)
+
+def download_actions_zip(token,artifact_id,destination,expected_size,expected_sha,opener=None):
+    """Create-only bounded ZIP readback. Never send the bearer to storage."""
+    import os
+    from pathlib import Path
+    from tools.i3_return_v2_custody_fallback import MAX_ZIP
+    need(type(token) is str and bool(token) and "\r" not in token and "\n" not in token,"readback credential absent")
+    need(pos(artifact_id) and pos(expected_size) and expected_size<=MAX_ZIP and type(expected_sha) is str and SHA256.fullmatch(expected_sha),"readback bound")
+    p=Path(destination)
+    need(p.is_absolute() and p.parent.resolve()==p.parent and p.name=="retrieved.zip" and not p.exists() and not p.is_symlink(),"ZIP destination invalid")
+    opener=opener or build_opener(NoRedirect())
+    try:
+        try:
+            url=f"{API}/actions/artifacts/{artifact_id}/zip"
+            response=opener.open(Request(url,headers=headers(token,"application/octet-stream"),method="GET"),timeout=120)
+        except HTTPError as exc:
+            try:
+                need(exc.code in (301,302,307),"artifact GET failed")
+                url=exc.headers.get("Location","")
+                need(_storage_url(url),"untrusted artifact redirect")
+            finally:exc.close()
+            response=opener.open(Request(url,method="GET"),timeout=120)
+        with response,p.open("xb") as out:
+            need(response.status==200 and response.geturl()==url,"artifact response differs")
+            n=0;digest=hashlib.sha256()
+            while True:
+                b=response.read(min(1024*1024,expected_size+1-n))
+                if not b:break
+                n+=len(b);need(n<=expected_size,"artifact exceeds expected size");digest.update(b);out.write(b)
+            out.flush();os.fsync(out.fileno())
+            need(n==expected_size and digest.hexdigest()==expected_sha,"artifact readback bytes differ")
+        return {"bytes":n,"sha256":digest.hexdigest(),"id":artifact_id}
+    except Exception:raise PermissionError("artifact ZIP readback failed; no custody inference") from None

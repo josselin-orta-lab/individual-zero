@@ -55,4 +55,17 @@ class CustodyTests(unittest.TestCase):
         denied(lambda:readback_asset("fictional",123,7,h(b"fixture"),Fake("foreign")),"foreign download origin")
         denied(lambda:readback_asset("fictional",123,7,h(b"fixture"),Fake("corrupt")),"wrong bytes")
         denied(lambda:readback_asset("fictional",123,3,h(b"fixture"),Fake()),"read exceeds size")
-        print("PASS 2 positive 8 negative, HTTP fake only")
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        with TemporaryDirectory() as d:
+            base=Path(d);f=Fake();dest=base/"retrieved.zip"
+            assert download_actions_zip("fictional",123,dest,7,h(b"fixture"),f)["bytes"]==7
+            assert dest.read_bytes()==b"fixture" and f.calls[0].full_url.endswith("/actions/artifacts/123/zip")
+            assert f.calls[0].get_header("Authorization")=="Bearer fictional" and f.calls[1].get_header("Authorization") is None
+            denied(lambda:download_actions_zip("fictional",123,dest,7,h(b"fixture"),Fake()),"duplicate ZIP path")
+            for mode in ("foreign","corrupt"):
+                folder=base/mode;folder.mkdir()
+                denied(lambda:download_actions_zip("fictional",123,folder/"retrieved.zip",7,h(b"fixture"),Fake(mode)),mode+" ZIP")
+            folder=base/"oversized";folder.mkdir()
+            denied(lambda:download_actions_zip("fictional",123,folder/"retrieved.zip",3,h(b"fixture"),Fake()),"oversized ZIP")
+        print("PASS 3 positive 12 negative, HTTP fake only")
