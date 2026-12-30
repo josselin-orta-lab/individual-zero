@@ -109,8 +109,35 @@ class ReleaseRead:
     def verify_asset(self,iid,size,digest):
         return readback_asset(self.asset_token,iid,size,digest)
 
+class ArtifactReadbackError(PermissionError):
+    """Fixed diagnostic codes only; never retain signed URL, bearer or response."""
+    def __init__(self,code):
+        super().__init__("artifact ZIP readback failed; no custody inference: "+code)
+        self.code=code
+
+def _redirect_class(url):
+    """Return a bounded public host suffix, not a signed URL or userinfo."""
+    try:
+        p=urlparse(url);host=p.hostname or ""
+        if p.username or p.password or p.fragment:return "UNSAFE_COMPONENT"
+        if p.scheme!="https" or p.port not in (None,443):return "UNSAFE_SCHEME_PORT"
+        if not re.fullmatch(r"[a-z0-9.-]{1,253}",host):return "HOST_INVALID"
+        # Only disclose known service categories, not arbitrary supplied text.
+        if host.endswith(".githubusercontent.com"):return "GITHUBusercontent"
+        if host.endswith(".blob.core.windows.net"):return "AZURE_BLOB"
+        if host.endswith(".github.com"):return "GITHUB_COM"
+        if host.endswith(".amazonaws.com"):return "AWS"
+        if host.endswith(".actions.githubusercontent.com"):return "ACTIONS_GITHUBusercontent"
+        if host.endswith(".azureedge.net"):return "AZURE_EDGE"
+        return "UNRECOGNIZED_HOST"
+    except (ValueError,TypeError):return "URL_INVALID"
+
 def download_actions_zip(token,artifact_id,destination,expected_size,expected_sha,opener=None):
-    """Create-only bounded ZIP readback. Never send the bearer to storage."""
+    """Create-only bounded ZIP readback. Never send the bearer to storage.
+
+    Failure codes expose the stage but not a credential, signed URL or body.
+    No write, redirect following beyond the original storage hop, or retry.
+    """
     import os
     from pathlib import Path
     from tools.i3_return_v2_custody_fallback import MAX_ZIP
@@ -119,25 +146,42 @@ def download_actions_zip(token,artifact_id,destination,expected_size,expected_sh
     p=Path(destination)
     need(p.is_absolute() and p.parent.resolve()==p.parent and p.name=="retrieved.zip" and not p.exists() and not p.is_symlink(),"ZIP destination invalid")
     opener=opener or build_opener(NoRedirect())
+    stage="API"
     try:
         try:
             url=f"{API}/actions/artifacts/{artifact_id}/zip"
             response=opener.open(Request(url,headers=headers(token,"application/octet-stream"),method="GET"),timeout=120)
         except HTTPError as exc:
             try:
-                need(exc.code in (301,302,307),"artifact GET failed")
+                if exc.code not in (301,302,307):
+                    raise ArtifactReadbackError("API_HTTP_"+str(exc.code))
                 url=exc.headers.get("Location","")
-                need(_storage_url(url),"untrusted artifact redirect")
+                if not _storage_url(url):
+                    raise ArtifactReadbackError("API_REDIRECT_REFUSED_"+_redirect_class(url))
             finally:exc.close()
+            stage="STORAGE"
             response=opener.open(Request(url,method="GET"),timeout=120)
-        with response,p.open("xb") as out:
-            need(response.status==200 and response.geturl()==url,"artifact response differs")
-            n=0;digest=hashlib.sha256()
-            while True:
-                b=response.read(min(1024*1024,expected_size+1-n))
-                if not b:break
-                n+=len(b);need(n<=expected_size,"artifact exceeds expected size");digest.update(b);out.write(b)
-            out.flush();os.fsync(out.fileno())
-            need(n==expected_size and digest.hexdigest()==expected_sha,"artifact readback bytes differ")
+        with response:
+            if response.status!=200:raise ArtifactReadbackError(stage+"_STATUS_NOT_200")
+            if response.geturl()!=url:raise ArtifactReadbackError(stage+"_URL_MISMATCH")
+            stage="STREAM"
+            with p.open("xb") as out:
+                n=0;digest=hashlib.sha256()
+                while True:
+                    b=response.read(min(1024*1024,expected_size+1-n))
+                    if not b:break
+                    n+=len(b)
+                    if n>expected_size:raise ArtifactReadbackError("STREAM_OVERSIZED")
+                    digest.update(b);out.write(b)
+                out.flush();os.fsync(out.fileno())
+                if n!=expected_size:raise ArtifactReadbackError("STREAM_SIZE_MISMATCH")
+                if digest.hexdigest()!=expected_sha:raise ArtifactReadbackError("STREAM_DIGEST_MISMATCH")
         return {"bytes":n,"sha256":digest.hexdigest(),"id":artifact_id}
-    except Exception:raise PermissionError("artifact ZIP readback failed; no custody inference") from None
+    except ArtifactReadbackError:raise
+    except HTTPError as exc:
+        try:code=stage+"_HTTP_"+str(exc.code)
+        finally:exc.close()
+        raise ArtifactReadbackError(code) from None
+    except (URLError,TimeoutError):raise ArtifactReadbackError(stage+"_NETWORK") from None
+    except OSError:raise ArtifactReadbackError(stage+"_IO") from None
+    except Exception:raise ArtifactReadbackError(stage+"_UNEXPECTED") from None

@@ -69,3 +69,36 @@ class CustodyTests(unittest.TestCase):
             folder=base/"oversized";folder.mkdir()
             denied(lambda:download_actions_zip("fictional",123,folder/"retrieved.zip",3,h(b"fixture"),Fake()),"oversized ZIP")
         print("PASS 3 positive 12 negative, HTTP fake only")
+
+class ArtifactDiagnosticTests(unittest.TestCase):
+    def test_fixed_codes_no_signed_urls_or_tokens(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from io import BytesIO
+        from email.message import Message
+        from urllib.error import HTTPError,URLError
+        class Response(BytesIO):
+            def __init__(self,url,raw,status):super().__init__(raw);self.url=url;self.status=status
+            def geturl(self):return self.url
+        class Fake:
+            def __init__(self,mode):self.mode=mode;self.calls=[]
+            def open(self,request,timeout):
+                self.calls.append(request);url=request.full_url
+                if len(self.calls)==1:
+                    if self.mode=="api403":raise HTTPError(url,403,"fictional secret",Message(),BytesIO())
+                    if self.mode=="network":raise URLError("fictional private URL")
+                    hdr=Message()
+                    hdr["Location"]="https://example.invalid/path?secret=synthetic" if self.mode=="foreign" else "https://test.blob.core.windows.net/object?secret=synthetic"
+                    raise HTTPError(url,302,"redirect",hdr,BytesIO())
+                assert request.get_header("Authorization") is None
+                if self.mode=="storage403":raise HTTPError(url,403,"fictional secret",Message(),BytesIO())
+                return Response("https://example.invalid/?secret=synthetic" if self.mode=="wrongurl" else url,
+                                b"x" if self.mode=="short" else b"incorrect" if self.mode=="oversize" else b"badbyte" if self.mode=="digest" else b"fixture",200)
+        for mode,code in (("api403","API_HTTP_403"),("network","API_NETWORK"),("foreign","API_REDIRECT_REFUSED_UNRECOGNIZED_HOST"),("storage403","STORAGE_HTTP_403"),("wrongurl","STORAGE_URL_MISMATCH"),("short","STREAM_SIZE_MISMATCH"),("oversize","STREAM_OVERSIZED"),("digest","STREAM_DIGEST_MISMATCH")):
+            with self.subTest(mode=mode),TemporaryDirectory() as d:
+                f=Fake(mode)
+                with self.assertRaises(ArtifactReadbackError) as ctx:download_actions_zip("PRIVATE_BEARER",123,Path(d)/"retrieved.zip",7,h(b"fixture"),f)
+                self.assertEqual(ctx.exception.code,code)
+                for secret in ("PRIVATE_BEARER","fictional","?secret","example.invalid","blob.core.windows.net"):
+                    self.assertNotIn(secret,str(ctx.exception))
+                self.assertEqual(len(f.calls),1 if mode in ("api403","network","foreign") else 2)
