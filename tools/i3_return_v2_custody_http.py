@@ -150,7 +150,12 @@ def download_actions_zip(token,artifact_id,destination,expected_size,expected_sh
     try:
         try:
             url=f"{API}/actions/artifacts/{artifact_id}/zip"
-            response=opener.open(Request(url,headers=headers(token,"application/octet-stream"),method="GET"),timeout=120)
+            # GitHub Actions artifact endpoint negotiates the API redirect
+            # with application/vnd.github+json (unlike release asset GET).
+            # Actual readback diagnostic 52780422974 returned API_HTTP_415
+            # for application/octet-stream. The storage GET remains bearerless.
+            # https://docs.github.com/en/rest/actions/artifacts#download-an-artifact
+            response=opener.open(Request(url,headers=headers(token,"application/vnd.github+json"),method="GET"),timeout=120)
         except HTTPError as exc:
             try:
                 if exc.code not in (301,302,307):

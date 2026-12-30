@@ -51,6 +51,7 @@ class CustodyTests(unittest.TestCase):
         assert len(f.calls)==1
         f=Fake();assert readback_asset("fictional",123,7,h(b"fixture"),f)["bytes"]==7
         assert len(f.calls)==2 and f.calls[0].get_header("Authorization")=="Bearer fictional" and f.calls[1].get_header("Authorization") is None
+        assert f.calls[0].get_header("Accept")=="application/octet-stream"
         print("POSITIVE streamed readback and no token to storage")
         denied(lambda:readback_asset("fictional",123,7,h(b"fixture"),Fake("foreign")),"foreign download origin")
         denied(lambda:readback_asset("fictional",123,7,h(b"fixture"),Fake("corrupt")),"wrong bytes")
@@ -62,6 +63,7 @@ class CustodyTests(unittest.TestCase):
             assert download_actions_zip("fictional",123,dest,7,h(b"fixture"),f)["bytes"]==7
             assert dest.read_bytes()==b"fixture" and f.calls[0].full_url.endswith("/actions/artifacts/123/zip")
             assert f.calls[0].get_header("Authorization")=="Bearer fictional" and f.calls[1].get_header("Authorization") is None
+            assert f.calls[0].get_header("Accept")=="application/vnd.github+json" and f.calls[1].get_header("Accept") is None
             denied(lambda:download_actions_zip("fictional",123,dest,7,h(b"fixture"),Fake()),"duplicate ZIP path")
             for mode in ("foreign","corrupt"):
                 folder=base/mode;folder.mkdir()
@@ -85,6 +87,7 @@ class ArtifactDiagnosticTests(unittest.TestCase):
             def open(self,request,timeout):
                 self.calls.append(request);url=request.full_url
                 if len(self.calls)==1:
+                    assert request.get_header("Accept")=="application/vnd.github+json"
                     if self.mode=="api403":raise HTTPError(url,403,"fictional secret",Message(),BytesIO())
                     if self.mode=="network":raise URLError("fictional private URL")
                     hdr=Message()

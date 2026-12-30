@@ -79,8 +79,12 @@ class GitHubRead:
             self.observations.append({'path': path, 'admin': admin, 'status': 'NO_CREDENTIAL'})
             raise RemoteError(path, 'NO_CREDENTIAL')
         url = 'https://api.github.com/repos/' + REPO + path
+        # Actions ZIP endpoint negotiates the redirect as JSON (the real
+        # smoke diagnostic observed HTTP 415 with octet-stream). Release
+        # asset binary endpoints retain octet-stream.
+        actions_zip = binary and re.fullmatch(r'/actions/artifacts/[1-9][0-9]*/zip', path)
         headers = {'Authorization': 'Bearer ' + token,
-                   'Accept': 'application/octet-stream' if binary else 'application/vnd.github+json',
+                   'Accept': 'application/octet-stream' if binary and not actions_zip else 'application/vnd.github+json',
                    'X-GitHub-Api-Version': '2026-03-10', 'User-Agent': 'i3-return-v2-readonly'}
         status = 200
         try:
@@ -89,12 +93,16 @@ class GitHubRead:
             except HTTPError as exc:
                 if not binary or exc.code not in (301, 302, 307):
                     raise
-                target = exc.headers.get('Location', '')
-                parsed = urlparse(target)
-                demand(parsed.scheme == 'https' and parsed.hostname is not None
-                       and (parsed.hostname.endswith('.githubusercontent.com')
-                            or parsed.hostname.endswith('.blob.core.windows.net')),
-                       'unexpected asset redirect')
+                try:
+                    target = exc.headers.get('Location', '')
+                    parsed = urlparse(target)
+                    demand(parsed.scheme == 'https' and parsed.hostname is not None
+                           and parsed.port in (None, 443) and not parsed.username and not parsed.password and not parsed.fragment
+                           and (parsed.hostname.endswith('.githubusercontent.com')
+                                or parsed.hostname.endswith('.blob.core.windows.net')),
+                           'unexpected asset redirect')
+                finally:
+                    exc.close()
                 # Explicitly no Authorization header on the storage request.
                 response = self.opener.open(Request(target), timeout=40)
             with response:
@@ -248,7 +256,74 @@ def check_ci(api, run_id, ctx):
             'jobs': [{'id': j['id'], 'name': j['name']} for j in selected]}
 
 
-def check_delta(raw, ctx, refs, m):
+# These ordinary native run_life DEV coordinates are not signed-64-bit
+# NativeEngineeringSession birth slots. Preserve both namespaces explicitly;
+# do not put study indices into the historical SQLite birth-index inventory.
+RUN_LIFE_DEV_MARKERS = {
+    'refs/heads/i3-dev-phase-settlement-20261230-consumed-once': (
+        'docs/research/studies/i3-native-phase-settlement-dev-20261230/CONSUMED_ONCE.json',
+        'i3-phase-settlement-consumed/v1', 8,
+        '5e01cf46b0ce9b07b3489a3d1afd64a9a73b6bea20504938122ba30cb4443c29'),
+    'refs/heads/i3-dev-funding-boundary-20261230-consumed-once': (
+        'docs/research/studies/i3-native-funding-boundary-dev-20261230/CONSUMED_ONCE.json',
+        'i3-funding-boundary-consumed/v1', 16,
+        'c46f0f390542338680f5ab37e936fdfc267f809d2e1e1a45834312c39c7e7420'),
+}
+
+def check_run_life_delta(d, refs, m, api):
+    records = d.get('additional_internal_run_life_claims', [])
+    demand(type(records) is list, 'invalid run_life claim records')
+    expected = set(refs).intersection(RUN_LIFE_DEV_MARKERS)
+    unknown = {ref for ref in refs if ref.startswith('refs/heads/i3-dev-')
+               and ref.endswith('-consumed-once') and ref not in RUN_LIFE_DEV_MARKERS and ref != REF}
+    demand(not unknown, 'unclassified internal DEV consumption marker')
+    seen = set()
+    occupied = set()
+    for rec in records:
+        demand(type(rec) is dict and set(rec)=={'marker_ref','marker_commit','manifest_sha256','scope','assigned'},
+               'invalid run_life claim shape')
+        ref = rec['marker_ref']
+        demand(type(ref) is str and ref in expected and ref not in seen and api is not None,
+               'foreign/duplicate/unread run_life claim')
+        seen.add(ref)
+        path, schema, count, plan_sha = RUN_LIFE_DEV_MARKERS[ref]
+        commit = rec['marker_commit']
+        demand(type(commit) is str and HEX.fullmatch(commit) and refs[ref] == commit
+               and rec['manifest_sha256'] == plan_sha
+               and rec['scope'] == 'INTERNAL_NATIVE_RUN_LIFE_STUDY_COORDINATES_NOT_SQLITE_BIRTH_INDICES',
+               'run_life claim binding differs')
+        result = api.get('/contents/' + path + '?ref=' + commit)
+        demand(result.get('encoding') == 'base64' and result.get('path') == path,
+               'run_life marker path/encoding differs')
+        raw = base64.b64decode(result['content'])
+        demand(result.get('sha') == sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest(),
+               'run_life marker blob differs')
+        marker = frozen._json(raw)
+        demand(raw == canonical(marker)+b'\n'
+               and marker.get('schema') == schema and marker.get('ref') == ref
+               and marker.get('manifest_sha256') == plan_sha
+               and marker.get('source_commit') == '839c72ebbd00feb923dafb48949b3c6720f9d167'
+               and marker.get('status') == 'CONSUMED_BEFORE_EXPOSURE_NO_RETRY'
+               and marker.get('assigned') == rec['assigned'], 'run_life marker coordinates differ')
+        assigned=rec['assigned']
+        demand(type(assigned) is list and len(assigned)==count, 'run_life roster differs')
+        units=set()
+        for row in assigned:
+            demand(type(row) is dict and set(row)=={'unit','index','seed'} and type(row['unit']) is str
+                   and bool(row['unit']) and row['unit'] not in units, 'run_life roster row differs')
+            units.add(row['unit'])
+            for k in ('index','seed'):
+                value=row[k]
+                demand(type(value) is int and value.bit_length()==256 and value>0
+                       and value not in occupied, 'run_life coordinate width or duplication')
+                occupied.add(value)
+    demand(seen==expected,'known operational run_life consumed marker omitted')
+    demand(not occupied.intersection(r[k] for r in m['allocation']['units'] for k in (1,2)),
+           'run_life coordinate overlaps frozen Return V2')
+    return {'verified_marker_refs':sorted(seen),'distinct_study_coordinates':len(occupied),
+            'scope':'REVIEWED_256_BIT_RUN_LIFE_NOT_SQLITE_BIRTH_INDEX_OR_GLOBAL_HISTORY'}
+
+def check_delta(raw, ctx, refs, m, api=None):
     demand(raw is not None, 'reviewed final exclusion-delta receipt missing')
     d = frozen._json(raw)
     demand(d.get('schema') == 'i3-return-v2-exclusion-delta/v1'
@@ -264,7 +339,8 @@ def check_delta(raw, ctx, refs, m):
         demand(type(values) is list and all(type(v) is int and 0 <= v < 2**128 for v in values)
                and values == sorted(set(values)), 'invalid delta inventory')
         demand(not set(values).intersection(r[column] for r in m['allocation']['units']), 'delta candidate collision')
-    return {'sha256': sha256(raw).hexdigest(), 'scope': 'REVIEWED_OPERATIONAL_DELTA_NOT_GLOBAL_HISTORY'}
+    studies=check_run_life_delta(d,refs,m,api)
+    return {'sha256': sha256(raw).hexdigest(), 'scope': 'REVIEWED_OPERATIONAL_DELTA_NOT_GLOBAL_HISTORY','run_life_claims':studies}
 
 
 def audit_live(api, ctx, *, ci_run=None, delta=None):
@@ -323,7 +399,7 @@ def audit_live(api, ctx, *, ci_run=None, delta=None):
         # The reviewer classifies claims; an unfamiliar name cannot disappear.
         return {r['ref']: r['object']['sha'] for r in sorted(rows, key=lambda r: r['ref'])}
     refs = check('operational_ref_snapshot', consumption_refs)
-    delta_checked = check('exclusion_delta', lambda: check_delta(delta, ctx, refs, m)) if refs is not None else None
+    delta_checked = check('exclusion_delta', lambda: check_delta(delta, ctx, refs, m, api)) if refs is not None else None
     def execution_context():
         demand(ctx['repository'] == REPO and ctx['event'] == 'workflow_dispatch'
                and ctx['ref'] == 'refs/heads/main' and ctx['run_attempt'] == 1

@@ -560,3 +560,49 @@ class LaunchTests(unittest.TestCase):
         self.assertEqual(L.remote_delta(api, 99, sha256(raw).hexdigest()), raw)
         with self.assertRaisesRegex(ValueError, 'receipt hash'):
             L.remote_delta(api, 99, '0'*64)
+
+class ArtifactMediaAndRunLifeDelta(unittest.TestCase):
+    def test_artifact_redirect_media_type_and_no_bearer(self):
+        from io import BytesIO
+        from email.message import Message
+        from urllib.error import HTTPError
+        class Response(BytesIO):
+            pass
+        for path,accept in (("/actions/artifacts/123/zip","application/vnd.github+json"),
+                            ("/releases/assets/123","application/octet-stream")):
+            api=L.GitHubRead("fictional",None);calls=[]
+            def opener(request,timeout):
+                calls.append(request)
+                if len(calls)==1:
+                    self.assertEqual(request.get_header("Authorization"),"Bearer fictional")
+                    self.assertEqual(request.get_header("Accept"),accept)
+                    hdr=Message();hdr["Location"]="https://example.blob.core.windows.net/fake?signature=fictional"
+                    raise HTTPError(request.full_url,302,"redirect",hdr,BytesIO())
+                self.assertIsNone(request.get_header("Authorization"))
+                return Response(b"fixture")
+            with patch.object(api.opener,"open",side_effect=opener):
+                self.assertEqual(api.get(path,binary=True),b"fixture")
+            self.assertEqual(len(calls),2)
+    def test_additional_run_life_marker_is_not_a_sqlite_birth_index(self):
+        refs={};api=Api();records=[]
+        for i,(ref,(path,schema,n,plan_sha)) in enumerate(L.RUN_LIFE_DEV_MARKERS.items()):
+            commit=str(i+1)*40;refs[ref]=commit
+            assigned=[{"unit":f"synthetic-{j}","index":(1<<255)+i*1000+j,"seed":(1<<255)+i*1000+j+100} for j in range(n)]
+            marker={"schema":schema,"ref":ref,"manifest_sha256":plan_sha,"source_commit":"839c72ebbd00feb923dafb48949b3c6720f9d167","status":"CONSUMED_BEFORE_EXPOSURE_NO_RETRY","assigned":assigned}
+            raw=L.canonical(marker)+b"\n"
+            api.data["/contents/"+path+"?ref="+commit]={"path":path,"encoding":"base64","sha":sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest(),"content":base64.b64encode(raw).decode()}
+            records.append({"marker_ref":ref,"marker_commit":commit,"manifest_sha256":plan_sha,"scope":"INTERNAL_NATIVE_RUN_LIFE_STUDY_COORDINATES_NOT_SQLITE_BIRTH_INDICES","assigned":assigned})
+        d=json.loads(delta())|{"reviewed_consumption_refs":refs,"additional_internal_run_life_claims":records}
+        result=L.check_delta(L.canonical(d),ctx(),refs,manifest(),api)
+        self.assertEqual(result["run_life_claims"]["distinct_study_coordinates"],48)
+        for modify in (lambda x:x.pop("additional_internal_run_life_claims"),
+                       lambda x:x["additional_internal_run_life_claims"].pop(),
+                       lambda x:x["additional_internal_run_life_claims"][0]["assigned"][0].update(seed=1),
+                       lambda x:x["additional_internal_run_life_claims"][0].update(marker_commit="f"*40),
+                       lambda x:x.update(additional_birth_indices=[1<<255])):
+            copy=deepcopy(d);modify(copy)
+            with self.assertRaises((ValueError,KeyError)):L.check_delta(L.canonical(copy),ctx(),refs,manifest(),api)
+        with self.assertRaises(ValueError):L.check_delta(L.canonical(d),ctx(),refs,manifest())
+        unknown=dict(refs)|{"refs/heads/i3-dev-unclassified-study-consumed-once":"9"*40}
+        with self.assertRaisesRegex(ValueError,"unclassified internal DEV"):
+            L.check_delta(L.canonical(d|{"reviewed_consumption_refs":unknown}),ctx(),unknown,manifest(),api)
