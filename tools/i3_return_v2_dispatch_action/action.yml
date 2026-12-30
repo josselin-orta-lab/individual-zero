@@ -1,0 +1,5 @@
+name: I3 Return V2 trusted manual dispatch candidate
+description: Separate exact main first-attempt composition; no workflow currently invokes this action
+runs:
+  using: node24
+  main: dispatch.mjs
