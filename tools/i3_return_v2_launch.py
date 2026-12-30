@@ -299,6 +299,10 @@ PAIRED_RUN_LIFE_DEV_MARKERS = {
         'docs/research/studies/i3-native-history-profile-pair-dev-20261230/CONSUMED_ONCE.json',
         'i3-history-profile-pair-consumed/v1', 16,
         '312da7eb36a39e9e6720345ec4810ac85f7c7fdd0f8426ea1a7ed0350d4ab209'),
+    'refs/heads/i3-dev-history-periodic-pair-20261230-consumed-once': (
+        'docs/research/studies/i3-native-history-periodic-pair-dev-20261230/CONSUMED_ONCE.json',
+        'i3-history-periodic-pair-consumed/v1', 16,
+        '405624c63a04f94cb6ecd04a32fbc8927ca5e34fa5b2c64a212c47926fb30668'),
 }
 PAIRED_SCOPE='INTERNAL_NATIVE_RUN_LIFE_MATCHED_PAIR_COORDINATES_NOT_SQLITE_BIRTH_INDICES'
 
@@ -343,11 +347,17 @@ def check_run_life_delta(d, refs, m, api):
         assigned=rec['assigned']
         demand(type(assigned) is list and len(assigned)==count, 'run_life roster differs')
         if paired:
-            from tools.i3_history_profile_pair_dev.roster import assigned as project,check_plan_pairs,check_roster
+            if ref=='refs/heads/i3-dev-history-profile-pair-20261230-consumed-once':
+                from tools.i3_history_profile_pair_dev.roster import assigned as project,check_plan_pairs,check_roster
+                plan_schema='i3-native-history-profile-pair-dev-20261230/v1'
+            elif ref=='refs/heads/i3-dev-history-periodic-pair-20261230-consumed-once':
+                from tools.i3_history_periodic_pair_dev.roster import assigned as project,check_plan_pairs,check_roster
+                plan_schema='i3-native-history-periodic-pair-dev-20261230/v1'
+            else:raise ValueError('unclassified paired namespace')
             plan_path=path.removesuffix('CONSUMED_ONCE.json')+'PLAN.json';plan_reply=api.get('/contents/'+plan_path+'?ref='+commit)
             demand(plan_reply.get('encoding')=='base64' and plan_reply.get('path')==plan_path,'paired plan path differs')
             plan_raw=base64.b64decode(plan_reply['content']);demand(plan_reply.get('sha')==sha1(b'blob '+str(len(plan_raw)).encode()+b'\0'+plan_raw).hexdigest() and sha256(plan_raw).hexdigest()==plan_sha,'paired plan byte identity differs')
-            plan=frozen._json(plan_raw);demand(plan_raw==canonical(plan)+b'\n' and plan.get('schema')=='i3-native-history-profile-pair-dev-20261230/v1' and plan.get('engine_source_commit')==marker['source_commit'] and project(plan['units'])==assigned,'paired plan/marker roster differs')
+            plan=frozen._json(plan_raw);demand(plan_raw==canonical(plan)+b'\n' and plan.get('schema')==plan_schema and plan.get('engine_source_commit')==marker['source_commit'] and project(plan['units'])==assigned,'paired plan/marker roster differs')
             coords=check_plan_pairs(plan);demand(coords==check_roster(assigned) and not occupied.intersection(coords),'paired coordinate overlap');occupied.update(coords)
             continue
         units=set()

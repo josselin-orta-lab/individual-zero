@@ -605,6 +605,21 @@ class ArtifactMediaAndRunLifeDelta(unittest.TestCase):
         oref,(opath,oschema,on,osha)=next(iter(L.RUN_LIFE_DEV_MARKERS.items()));ocommit='7'*40;oa=[{'unit':f'ordinary-{i}','index':(1<<255)+i,'seed':(1<<255)+100+i} for i in range(on)];oa[0]['seed']=assigned[0]['seed'];om={'schema':oschema,'ref':oref,'manifest_sha256':osha,'source_commit':'839c72ebbd00feb923dafb48949b3c6720f9d167','status':'CONSUMED_BEFORE_EXPOSURE_NO_RETRY','assigned':oa};remote(opath,ocommit,L.canonical(om)+b'\n');orec={'marker_ref':oref,'marker_commit':ocommit,'manifest_sha256':osha,'scope':'INTERNAL_NATIVE_RUN_LIFE_STUDY_COORDINATES_NOT_SQLITE_BIRTH_INDICES','assigned':oa}
         for records in ([orec,rec],[rec,orec]):
             with self.assertRaises(ValueError):L.check_run_life_delta({'additional_internal_run_life_claims':records},refs|{oref:ocommit},manifest(),api)
+    def test_two_exact_paired_namespaces_and_periodic_plan_binding(self):
+        root=Path(__file__).resolve().parents[2];api=Api();refs={};records=[]
+        self.assertEqual(len(L.PAIRED_RUN_LIFE_DEV_MARKERS),2)
+        for i,(ref,(path,schema,n,plan_sha)) in enumerate(L.PAIRED_RUN_LIFE_DEV_MARKERS.items()):
+            commit=str(i+7)*40;refs[ref]=commit;plan_path=path.removesuffix('CONSUMED_ONCE.json')+'PLAN.json';plan_raw=(root/plan_path).read_bytes();self.assertEqual(sha256(plan_raw).hexdigest(),plan_sha)
+            plan=json.loads(plan_raw);assigned=[{k:u[k] for k in ('unit','index','seed','pair','arm')} for u in plan['units']];self.assertEqual(len(assigned),n)
+            marker={'schema':schema,'ref':ref,'manifest_sha256':plan_sha,'source_commit':'839c72ebbd00feb923dafb48949b3c6720f9d167','status':'CONSUMED_BEFORE_EXPOSURE_NO_RETRY','assigned':assigned}
+            for name,raw in ((path,L.canonical(marker)+b'\n'),(plan_path,plan_raw)):
+                api.data['/contents/'+name+'?ref='+commit]={'path':name,'encoding':'base64','sha':sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest(),'content':base64.b64encode(raw).decode()}
+            records.append({'marker_ref':ref,'marker_commit':commit,'manifest_sha256':plan_sha,'scope':L.PAIRED_SCOPE,'assigned':assigned})
+        for order in (records,records[::-1]):self.assertEqual(L.check_run_life_delta({'additional_internal_run_life_claims':order},refs,manifest(),api)['distinct_study_coordinates'],48)
+        self.assertRaises(ValueError,L.check_run_life_delta,{'additional_internal_run_life_claims':records[:1]},refs,manifest(),api)
+        ref=records[1]['marker_ref'];path=L.PAIRED_RUN_LIFE_DEV_MARKERS[ref][0].removesuffix('CONSUMED_ONCE.json')+'PLAN.json';key='/contents/'+path+'?ref='+refs[ref];raw=base64.b64decode(api.data[key]['content']);plan=json.loads(raw);plan['units'][0]['period']=99;bad=L.canonical(plan)+b'\n';api.data[key]={'path':path,'encoding':'base64','sha':sha1(b'blob '+str(len(bad)).encode()+b'\0'+bad).hexdigest(),'content':base64.b64encode(bad).decode()}
+        self.assertRaises(ValueError,L.check_run_life_delta,{'additional_internal_run_life_claims':records},refs,manifest(),api)
+
     def test_additional_run_life_marker_is_not_a_sqlite_birth_index(self):
         refs={};api=Api();records=[]
         for i,(ref,(path,schema,n,plan_sha)) in enumerate(L.RUN_LIFE_DEV_MARKERS.items()):
