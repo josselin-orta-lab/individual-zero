@@ -284,6 +284,10 @@ RUN_LIFE_DEV_MARKERS = {
         'docs/research/studies/i3-native-birth-site-return-dev-20261230/CONSUMED_ONCE.json',
         'i3-birth-site-return-consumed/v1', 32,
         '5de058123bb1f47aed23b72999755e9acbe88f6444d6420739b790f5588f64db'),
+    'refs/heads/i3-dev-history-score-20261230-consumed-once': (
+        'docs/research/studies/i3-native-history-score-dev-20261230/CONSUMED_ONCE.json',
+        'i3-history-score-consumed/v1', 32,
+        'a2b12a9dd0d2bf21cd6de69abcaac567518c6d860f1832ff118068b8ee6a31fe'),
 }
 
 def check_run_life_delta(d, refs, m, api):
