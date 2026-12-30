@@ -68,3 +68,22 @@ the runtime boundary tests. No fixture record is a native original.
 Both 3.11 and 3.12 are tested separately. The actual prospective transport,
 fresh roster, immutable source/CI and one-use marker still have to be
 prepared and verified before any valid native execution.
+
+## Frozen Return V2 software-fixture isolation
+
+The first full software CI on this proposal exposed a legitimate old
+allocation hash mismatch: historical Return V2 custody/launcher tests
+regenerated allocation metadata from the currently checked-out engine,
+which now has different source bytes. The immutable Return V2 manifest
+and allocation are NOT updated. The test-only allocation fixture is the
+exact 9,779-byte metadata export from publication
+ff640c4388c890962d60713dd96519f50d8ed657 (274 engine files,
+source SHA-256 6c9c8e3b368eed2002adb85893955378fdbe866f081117c9f85681dee2064e69),
+whose allocation SHA-256 is
+d329bbd24167e8065b5cf0de03226ee907e6969efa86d3f4842a2959af8b0d03
+as already frozen in the immutable manifest. These isolated fake-transport
+tests use those exact metadata bytes; production allocation generation and
+all manifest checks remain unchanged. A negative test confirms that the
+current engine allocation cannot rebind the frozen allocation and causes
+zero writer calls. This fixture is not the missing operational evidence
+ZIP or an original native life, and does not authorize Return V2 exposure.

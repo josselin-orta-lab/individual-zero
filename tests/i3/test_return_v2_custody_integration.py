@@ -9,7 +9,7 @@ from tools import i3_return_v2_launch as L
 from tools import i3_return_v2_custody as C
 from tools import i3_return_v2_custody_packet as P
 from tools import i3_return_v2_custody_release as R
-from test_return_v2_launch import Writer,ctx,delta,preflight,manifest
+from test_return_v2_launch import Writer,ctx,delta,preflight,manifest,frozen_allocation_fixture
 
 class ReleaseFixture:
     def __init__(self,claim_writer):
@@ -45,6 +45,11 @@ class ReleaseFixture:
         return deepcopy(self.release)
 
 class CustodyIntegrationTests(unittest.TestCase):
+    def setUp(self):
+        from i3.lab import perception_return_dev_allocation as allocation_module
+        substitution=patch.object(allocation_module,'allocation_bytes',side_effect=frozen_allocation_fixture)
+        substitution.start()
+        self.addCleanup(substitution.stop)
     def make_fixture(self,d,claim_writer):
         from i3.lab.perception_return_dev_allocation import allocation_bytes
         root=Path(d)/'run';out=Path(d)/'raw';bundle=Path(d)/'fixture.zip';bundle.write_bytes(b'NOT REAL INPUT')

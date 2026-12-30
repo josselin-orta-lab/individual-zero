@@ -16,6 +16,18 @@ def manifest():
     return L.frozen.read_manifest(L.frozen.MANIFEST.read_bytes())
 
 
+def frozen_allocation_fixture():
+    # Read-only metadata export from publication ff640c4388c890962d60713dd96519f50d8ed657,
+    # whose exact 274 engine Python files SHA is
+    # 6c9c8e3b368eed2002adb85893955378fdbe866f081117c9f85681dee2064e69.
+    # This is not the missing operational ZIP, a reservation or native output.
+    raw = (Path(__file__).parent / 'fixtures' / 'return_v2_frozen_allocation.json').read_bytes()
+    if sha256(raw).hexdigest() != manifest()['allocation']['sha256']:
+        raise AssertionError('frozen allocation fixture differs from immutable manifest')
+    return raw
+
+
+
 def rule():
     return {'id': 42, 'source_type': 'Repository', 'source': L.REPO,
             'target': 'branch', 'enforcement': 'active', 'bypass_actors': [],
@@ -93,6 +105,30 @@ class Writer:
 
 
 class LaunchTests(unittest.TestCase):
+    def setUp(self):
+        # The launcher is exercised with fictitious transports and native
+        # callbacks. Keep the historical allocation exact as current source
+        # evolves; production still derives and checks the actual allocation.
+        from i3.lab import perception_return_dev_allocation as allocation_module
+        self.live_allocation_bytes = allocation_module.allocation_bytes
+        substitution = patch.object(allocation_module, 'allocation_bytes', side_effect=frozen_allocation_fixture)
+        substitution.start()
+        self.addCleanup(substitution.stop)
+
+    def test_actual_current_source_allocation_cannot_rebind_frozen_manifest(self):
+        frozen_payload = frozen_allocation_fixture()
+        actual = self.live_allocation_bytes()
+        from i3.runtime.provenance import source_snapshot
+        same_source = source_snapshot()['sha256'] == json.loads(frozen_payload)['source_sha256']
+        self.assertEqual(actual == frozen_payload, same_source)
+        wrong = actual if not same_source else frozen_payload + b' '
+        with tempfile.TemporaryDirectory() as d:
+            writer = Writer()
+            with self.assertRaisesRegex(ValueError, 'allocation differs'):
+                L.consume_once(writer, preflight(), wrong, Path(d) / 'uncreated')
+            self.assertEqual(writer.calls, [])
+            self.assertFalse((Path(d) / 'uncreated').exists())
+
     def test_receipt_write_failure_after_remote_readback_never_dispatches(self):
         from unittest.mock import Mock, call
 
