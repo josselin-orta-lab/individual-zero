@@ -594,7 +594,12 @@ class ArtifactMediaAndRunLifeDelta(unittest.TestCase):
             records.append({"marker_ref":ref,"marker_commit":commit,"manifest_sha256":plan_sha,"scope":"INTERNAL_NATIVE_RUN_LIFE_STUDY_COORDINATES_NOT_SQLITE_BIRTH_INDICES","assigned":assigned})
         d=json.loads(delta())|{"reviewed_consumption_refs":refs,"additional_internal_run_life_claims":records}
         result=L.check_delta(L.canonical(d),ctx(),refs,manifest(),api)
-        self.assertEqual(result["run_life_claims"]["distinct_study_coordinates"],48)
+        self.assertEqual(result["run_life_claims"]["distinct_study_coordinates"],80)
+        # A prospective catalog entry is not itself a consumption claim.
+        previous_refs = {r: c for r, c in refs.items() if "decision-boundary" not in r}
+        previous_records = [r for r in records if r["marker_ref"] in previous_refs]
+        previous = d | {"reviewed_consumption_refs": previous_refs, "additional_internal_run_life_claims": previous_records}
+        self.assertEqual(L.check_delta(L.canonical(previous),ctx(),previous_refs,manifest(),api)["run_life_claims"]["distinct_study_coordinates"],48)
         for modify in (lambda x:x.pop("additional_internal_run_life_claims"),
                        lambda x:x["additional_internal_run_life_claims"].pop(),
                        lambda x:x["additional_internal_run_life_claims"][0]["assigned"][0].update(seed=1),
