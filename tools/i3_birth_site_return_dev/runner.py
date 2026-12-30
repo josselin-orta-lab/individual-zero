@@ -1,0 +1,184 @@
+"""One-shot ordinary native DEV transport; no M11 or science admission."""
+import base64,gzip,hashlib,json,os,re,sys,subprocess
+from pathlib import Path
+from urllib.request import build_opener,Request,HTTPRedirectHandler
+from .cold import check
+from .plan import plan,canonical,h,spec
+REPO="josselin-orta-lab/individual-zero"
+REF="refs/heads/i3-dev-birth-site-return-20261230-consumed-once"
+ORIGINALS_REF="refs/heads/i3-dev-birth-site-return-20261230-originals"
+STUDY="docs/research/studies/i3-native-birth-site-return-dev-20261230"
+MARKER=STUDY+"/CONSUMED_ONCE.json"
+PLAN_PATH=STUDY+"/PLAN.json"
+HISTORY_PATH=STUDY+"/HISTORY_CANDIDATE_SCAN.json"
+POSTHOC_PATH=STUDY+"/POSTHOC_CAPTURE_SCOPE.json"
+TOOLS="tools/i3_birth_site_return_dev/"
+PRIOR_STUDIES={
+    "i3-native-phase-settlement-dev-20261230/v1":(
+        "refs/heads/i3-dev-phase-settlement-20261230-consumed-once",
+        "refs/heads/i3-dev-phase-settlement-20261230-originals",
+        "docs/research/studies/i3-native-phase-settlement-dev-20261230/originals/PLAN.json"),
+    "i3-native-funding-boundary-dev-20261230/v1":(
+        "refs/heads/i3-dev-funding-boundary-20261230-consumed-once",
+        "refs/heads/i3-dev-funding-boundary-20261230-originals",
+        "docs/research/studies/i3-native-funding-boundary-dev-20261230/originals/PLAN.json"),
+    "i3-native-decision-boundary-dev-20261230/v1":(
+        "refs/heads/i3-dev-decision-boundary-20261230-consumed-once",
+        "refs/heads/i3-dev-decision-boundary-20261230-originals",
+        "docs/research/studies/i3-native-decision-boundary-dev-20261230/originals/PLAN.json"),
+    "i3-native-funded-prefix-dev-20261230/v1":(
+        "refs/heads/i3-dev-funded-prefix-20261230-consumed-once",
+        "refs/heads/i3-dev-funded-prefix-20261230-originals",
+        "docs/research/studies/i3-native-funded-prefix-dev-20261230/originals/PLAN.json"),
+    "i3-native-learning-transition-dev-20261230/v1":(
+        "refs/heads/i3-dev-learning-transition-20261230-consumed-once",
+        "refs/heads/i3-dev-learning-transition-20261230-originals",
+        "docs/research/studies/i3-native-learning-transition-dev-20261230/originals/PLAN.json"),
+}
+PIN_FILES=("plan.py","cold.py","funding_contract.py","phase_contract.py","runner.py","verify.py","__init__.py")
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self,*a,**k):return None
+def need(ok,msg):
+    if not ok:raise PermissionError(msg)
+def get(path):
+    url="https://api.github.com/repos/"+REPO+path
+    with build_opener(NoRedirect()).open(Request(url,headers={"Accept":"application/vnd.github+json","User-Agent":"i3-birth-site-return-dev"}),timeout=30) as r:
+        need(r.status==200 and r.geturl()==url,"foreign or failed readback")
+        raw=r.read(1000001);need(len(raw)<=1000000,"readback bound")
+        return json.loads(raw)
+def roster(m):
+    return [{"unit":r["unit"],"index":r["index"],"seed":r["seed"]} for r in m["units"]]
+def canonical_read(raw):
+    data=json.loads(raw)
+    need(raw==canonical(data)+b"\n","noncanonical input")
+    return data
+def sha1(x):return type(x) is str and re.fullmatch(r"[a-f0-9]{40}",x) is not None
+def sha256(x):return type(x) is str and re.fullmatch(r"[a-f0-9]{64}",x) is not None
+def pin_files():
+    here=Path(__file__).resolve().parent
+    return {n:h((here/n).read_bytes()) for n in PIN_FILES}
+def marker_payload(manifest,manifest_raw,binding_raw,pins,root):
+    return {"schema":"i3-birth-site-return-consumed/v1","ref":REF,"manifest_sha256":h(manifest_raw),
+             "binding_sha256":h(binding_raw),"transport_pins":pins,"source_commit":manifest["engine_source_commit"],
+             "work_root_sha256":h(str(root).encode()),"assigned":roster(manifest),
+             "status":"CONSUMED_BEFORE_EXPOSURE_NO_RETRY"}
+def remote_bytes(path,commit):
+    r=get("/contents/"+path+"?ref="+commit)
+    need(r.get("encoding")=="base64" and r.get("path")==path,"remote file mismatch")
+    return base64.b64decode(r["content"])
+def verify_binding(manifest,manifest_raw,binding_raw,delta_raw,pins,root):
+    b=canonical_read(binding_raw);d=canonical_read(delta_raw)
+    required={"schema","prereg_commit","ci_head","ci_run","source_commit","manifest_sha256","transport_pins","exclusion_delta_sha256",
+              "run_attempt","work_root_sha256","scope"}
+    need(set(b)==required and b["schema"]=="i3-birth-site-return-binding/v1" and b["scope"]=="INTERNAL_DEV_ONLY"
+         and b["run_attempt"]==1 and type(b["run_attempt"]) is int and sha1(b["prereg_commit"]) and sha1(b["ci_head"])
+         and type(b["ci_run"]) is int and b["ci_run"]>0 and b["source_commit"]==manifest["engine_source_commit"]
+         and b["manifest_sha256"]==h(manifest_raw) and b["transport_pins"]==pins
+         and b["exclusion_delta_sha256"]==h(delta_raw) and b["work_root_sha256"]==h(str(root).encode()),"binding mismatch")
+    need(d.get("schema")=="i3-birth-site-return-exclusions/v1" and d.get("status")=="NO_CONFLICT_IN_REVIEWED_SCOPE"
+         and d.get("assigned")==roster(manifest) and d.get("global_freshness")=="NOT_ESTABLISHED"
+         and d.get("unresolved_operational_claims")==[] and d.get("matching_blob_ids")==[]
+         and d.get("live_claim_ref_absent") is True and d.get("live_originals_ref_absent") is True
+         and sha256(d.get("live_ref_snapshot_sha256")) and sha256(d.get("history_scan_sha256"))
+         and d.get("prior_completed_studies")==manifest["prior_completed_studies"],"exclusion review incomplete")
+    return b
+def verified_ref_snapshot(claim_commit):
+    raw=subprocess.check_output(["git","ls-remote","--heads","--tags","https://github.com/"+REPO+".git"],timeout=30)
+    need(0<len(raw)<=1000000,"live ref snapshot bound")
+    refs={}
+    for line in raw.decode("ascii").splitlines():
+        sha,ref=line.split("\t")
+        need(sha1(sha) and ref.startswith(("refs/heads/","refs/tags/")) and ref not in refs,"invalid/duplicate ref")
+        refs[ref]=sha
+    need(refs.pop(REF,None)==claim_commit and ORIGINALS_REF not in refs,"claim/originals ref drift")
+    return h(canonical(refs))
+def marker_check(raw,commit,manifest,manifest_raw,binding_raw,delta_raw,pins,root):
+    need(sha1(commit),"invalid claim commit")
+    b=verify_binding(manifest,manifest_raw,binding_raw,delta_raw,pins,root)
+    need(raw==canonical(marker_payload(manifest,manifest_raw,binding_raw,pins,root))+b"\n","marker differs from exact allocation")
+    observed=get("/git/ref/heads/"+REF.removeprefix("refs/heads/"))
+    need(observed.get("ref")==REF and observed.get("object")=={"sha":commit,"type":"commit","url":"https://api.github.com/repos/"+REPO+"/git/commits/"+commit},"remote reservation differs")
+    need(remote_bytes(MARKER,commit)==raw,"remote marker bytes differ")
+    publication=b["prereg_commit"]
+    ci=get("/actions/runs/"+str(b["ci_run"]))
+    need(ci.get("id")==b["ci_run"] and ci.get("head_sha")==b["ci_head"] and ci.get("event")=="pull_request"
+         and ci.get("status")=="completed" and ci.get("conclusion")=="success"
+         and ci.get("name")=="I3 proposal software checks" and ci.get("run_attempt")==1
+         and ci.get("repository",{}).get("full_name")==REPO,"CI receipt differs")
+    jobs=get("/actions/runs/"+str(b["ci_run"])+"/jobs?per_page=100")
+    need(type(jobs.get("jobs")) is list and jobs.get("total_count")==len(jobs["jobs"]) and len(jobs["jobs"])<100,"incomplete job inventory")
+    active=[j for j in jobs["jobs"] if j.get("conclusion")!="skipped"]
+    need({j.get("name") for j in active}=={"I3 software (Python 3.11)","I3 software (Python 3.12)"}
+         and len(active)==2 and all(j.get("status")=="completed" and j.get("conclusion")=="success" for j in active),"software matrix not fully passed")
+    a=get("/git/commits/"+publication);c=get("/git/commits/"+b["ci_head"])
+    need(a.get("sha")==publication and c.get("sha")==b["ci_head"] and sha1(a.get("tree",{}).get("sha"))
+         and a["tree"]["sha"]==c.get("tree",{}).get("sha"),"tested tree differs")
+    need(remote_bytes(PLAN_PATH,publication)==manifest_raw,"prereg bytes differ")
+    reviewed=canonical_read(delta_raw)
+    history=remote_bytes(HISTORY_PATH,publication)
+    need(h(history)==reviewed["history_scan_sha256"],"history scan publication differs")
+    scan=canonical_read(history)
+    candidate_numbers=sorted({r[k] for r in manifest["units"] for k in ("seed","index")})
+    need(len(candidate_numbers)==64 and scan.get("candidate_numbers")==64 and scan.get("matching_blob_ids")==[]
+         and scan.get("candidate_numbers_sha256")==h(canonical(candidate_numbers)) and scan.get("plan_sha256")==h(manifest_raw),"history scan candidate roster or plan differs")
+    need(h(remote_bytes(POSTHOC_PATH,publication))==manifest["prior_posthoc_capture_scope_sha256"],"prior posthoc publication differs")
+    for n,digest in pins.items():need(h(remote_bytes(TOOLS+n,publication))==digest,"transport publication differs")
+    old_coords=set()
+    declared=manifest["prior_completed_studies"]
+    need(len(declared)==5 and {p["schema"] for p in declared}==set(PRIOR_STUDIES),"prior study roster")
+    for p in declared:
+        claim_ref,originals_ref,plan_path=PRIOR_STUDIES[p["schema"]]
+        for prior_ref,key in ((claim_ref,"consumed_commit"),(originals_ref,"original_commit")):
+            prior=get("/git/ref/heads/"+prior_ref.removeprefix("refs/heads/"))
+            need(prior.get("ref")==prior_ref and prior.get("object",{}).get("type")=="commit"
+                 and prior.get("object",{}).get("sha")==p[key],"prior consumed/original ref changed")
+        old_raw=remote_bytes(plan_path,p["original_commit"])
+        need(h(old_raw)==p["plan_sha256"],"prior original roster differs")
+        old=canonical_read(old_raw)
+        coords={r[k] for r in old["units"] for k in ("seed","index")}
+        need(len(coords)==2*p["units"] and not old_coords.intersection(coords),"prior allocation overlap")
+        old_coords.update(coords)
+    new_coords={r[k] for r in manifest["units"] for k in ("seed","index")}
+    need(len(old_coords)==192 and len(new_coords)==64 and not old_coords.intersection(new_coords),"prior consumed coordinate collision")
+    need(verified_ref_snapshot(commit)==canonical_read(delta_raw)["live_ref_snapshot_sha256"],"live refs changed after review")
+    return b
+def syncdir(p):
+    fd=os.open(p,os.O_RDONLY|os.O_DIRECTORY)
+    try:os.fsync(fd)
+    finally:os.close(fd)
+def write(p,b):
+    with p.open("xb") as f:f.write(b);f.flush();os.fsync(f.fileno())
+    syncdir(p.parent)
+def execute(manifest_path,binding_path,delta_path,marker_path,marker_commit,root):
+    manifest_raw=Path(manifest_path).read_bytes();manifest=canonical_read(manifest_raw)
+    need(manifest_raw==canonical(plan())+b"\n","exact source plan not reproduced")
+    pins=pin_files()
+    root=Path(root);need(root.is_absolute() and root.parent.resolve()==root.parent and not root.exists() and not root.is_symlink(),"new private work root required")
+    marker_raw=Path(marker_path).read_bytes();binding_raw=Path(binding_path).read_bytes();delta_raw=Path(delta_path).read_bytes()
+    marker_check(marker_raw,marker_commit,manifest,manifest_raw,binding_raw,delta_raw,pins,root)
+    root.mkdir(mode=0o700,exist_ok=False);syncdir(root.parent)
+    for n,raw in (("PLAN.json",manifest_raw),("BINDING.json",binding_raw),("EXCLUSION_DELTA.json",delta_raw),("REMOTE_MARKER.json",marker_raw),("REMOTE_COMMIT.txt",(marker_commit+"\n").encode())):write(root/n,raw)
+    # No run_life import/World/Mind construction until remote claim verified and local evidence retained.
+    from i3.runtime.life import run_life
+    rows=[{"unit":r["unit"],"status":"NOT_STARTED"} for r in manifest["units"]]
+    try:
+        for i,u in enumerate(manifest["units"]):
+            d=root/("unit-%02d"%i);d.mkdir(mode=0o700);syncdir(root)
+            write(d/"ATTEMPT_ENTERED.json",canonical(u)+b"\n");rows[i]["status"]="ATTEMPT_ENTERED"
+            result=run_life(manifest["genome"],spec(u["condition"]),u["seed"],manifest["horizon"],keep_trace=True,protocol=manifest["schema"],observer_decision_diagnostics=True,observer_full_competition=True,observer_resource_acquisition=True)
+            raw=canonical(result)+b"\n";compressed=gzip.compress(raw,mtime=0)
+            write(d/"ORIGINAL.json.gz",compressed)
+            need(len(raw)<=manifest["max_original_bytes_per_unit"] and len(compressed)<=manifest["max_gzip_bytes_per_unit"],"original exceeds declared bound")
+            restored=gzip.decompress((d/"ORIGINAL.json.gz").read_bytes());need(restored==raw,"raw readback differs")
+            receipt=check(manifest,u,json.loads(restored))
+            receipt.update(raw_sha256=h(raw),gzip_sha256=h(compressed),raw_bytes=len(raw),gzip_bytes=len(compressed))
+            write(d/"RECEIPT.json",canonical(receipt)+b"\n");rows[i]["status"]="SEALED_NATIVE_DEV"
+    except BaseException as exc:
+        # Keep a scope-limited error classification. No retry or native continuation.
+        write(root/"STOP.json",canonical({"status":"STOP_NO_RETRY","exception_type":type(exc).__name__,"units":rows})+b"\n")
+        raise
+    finally:
+        write(root/"DISPOSITIONS.json",canonical(rows)+b"\n")
+    return rows
+if __name__=="__main__":
+    print(json.dumps(execute(*sys.argv[1:]),sort_keys=True))

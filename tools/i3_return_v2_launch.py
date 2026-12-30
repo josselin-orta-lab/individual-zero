@@ -280,6 +280,10 @@ RUN_LIFE_DEV_MARKERS = {
         'docs/research/studies/i3-native-learning-transition-dev-20261230/CONSUMED_ONCE.json',
         'i3-learning-transition-consumed/v1', 24,
         '9fac5c2102f3c1d850062b087bed3b8e3c4f61518c15adc0ee473b7fb1bbbcb0'),
+    'refs/heads/i3-dev-birth-site-return-20261230-consumed-once': (
+        'docs/research/studies/i3-native-birth-site-return-dev-20261230/CONSUMED_ONCE.json',
+        'i3-birth-site-return-consumed/v1', 32,
+        '5de058123bb1f47aed23b72999755e9acbe88f6444d6420739b790f5588f64db'),
 }
 
 def check_run_life_delta(d, refs, m, api):
