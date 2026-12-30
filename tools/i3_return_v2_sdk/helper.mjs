@@ -18,6 +18,16 @@ export async function uploadSingle({name,source,receipt,runId,head},env,makeClie
  const file=fallback?"fallback.tar.gz":"anchor.json";
  const limit=fallback?1024**3+8*1024**2:16384;
  const zipLimit=fallback?1024**3+64*1024**2:131072;
+ return uploadBound({name,source,receipt,runId,head,file,limit,zipLimit},env,makeClient);
+}
+export async function uploadSmoke({name,source,receipt,runId,head,kind},env,makeClient){
+ invariant(typeof runId==="string"&&/^[1-9][0-9]*$/.test(runId)&&["anchor","archive"].includes(kind)
+   &&name==="i3-custody-smoke-"+runId+"-attempt1-"+kind,"bad smoke binding");
+ invariant(env.GITHUB_EVENT_NAME==="push","smoke push context required");
+ const file=kind==="anchor"?"anchor.json":"fallback.tar.gz";
+ return uploadBound({name,source,receipt,runId,head,file,limit:16384,zipLimit:131072},env,makeClient);
+}
+async function uploadBound({name,source,receipt,runId,head,file,limit,zipLimit},env,makeClient){
  invariant(/^[0-9a-f]{40}$/.test(head)&&env.GITHUB_ACTIONS==="true"&&env.GITHUB_REPOSITORY==="josselin-orta-lab/individual-zero"&&env.GITHUB_REF==="refs/heads/main"&&env.GITHUB_RUN_ATTEMPT==="1"&&env.GITHUB_RUN_ID===runId&&env.GITHUB_SHA===head,"wrong execution context");
  const service=new URL(env.ACTIONS_RESULTS_URL);
  invariant(service.protocol==="https:"&&service.hostname==="results-receiver.actions.githubusercontent.com"&&(!service.port||service.port==="443")&&!service.username&&!service.password&&!service.hash&&!service.search,"untrusted results endpoint");

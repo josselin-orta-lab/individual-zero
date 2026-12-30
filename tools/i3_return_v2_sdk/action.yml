@@ -1,0 +1,5 @@
+name: I3 custody synthetic Actions upload
+description: Upload exactly two synthetic smoke fixtures, no native or reservation authority
+runs:
+  using: node24
+  main: smoke_action.mjs
