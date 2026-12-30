@@ -80,8 +80,16 @@ class I3WorkflowRetirement(unittest.TestCase):
             self.assertNotIn(name, self.live_jobs)
         for name, content in self.live_jobs.items():
             with self.subTest(job=name):
-                self.assertEqual(content, self.archive_jobs[name],
-                                 "surviving job differs from frozen source")
+                expected = self.archive_jobs[name]
+                # Documented 2026-12-30 software-only maintenance: the full
+                # repeatable matrix outgrew its original ten-minute allowance.
+                # Preserve the frozen blob and every other live job byte.
+                if name == "software":
+                    old_timeout = "    timeout-minutes: 10\n"
+                    self.assertEqual(expected.count(old_timeout), 1)
+                    expected = expected.replace(old_timeout, "    timeout-minutes: 20\n", 1)
+                self.assertEqual(content, expected,
+                                 "surviving job differs beyond the software timeout allowance")
 
     def test_remaining_jobs_cannot_dispatch_on_historical_main_push(self):
         self.assertIn("python-version: ['3.11', '3.12']", self.live_jobs["software"])
