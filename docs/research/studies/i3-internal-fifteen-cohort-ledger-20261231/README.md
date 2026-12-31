@@ -1,0 +1,5 @@
+# Fifteen internal DEV cohorts — distinct restored evidence
+
+The fifteenth cohort had 64 sealed arms, 32/32 exact native observer/control parity, 3,072 motor ticks, 65 supported contemporaneous truth labels (31 wet, 34 dry), zero supported missing truth. The primary compact4x2/intermittent cell has zero supported labels: the fixed coverage gate remains insufficient. The former selection-boundary cohort's insufficient repeat remains unchanged.
+
+The register preserves distinct ordinary, matched observer-only, paid-content, selection-boundary and origin-truth-observer studies. No pooled effect, independent observations, external independence, policy performance or scientific admission. No replay. A cold read-only audit rehashes the original inventory and reproduces the stored report bytes, without importing native World or life. The new truth verifier reads only a detached observer witness and sealed records. I1 remains active, i3 is a DEV reference, Stage 2 HOLD_NO_VERDICT, M11 deferred.
