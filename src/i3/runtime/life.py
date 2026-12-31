@@ -17,7 +17,7 @@ from i3.runtime.provenance import build_manifest, digest
 from i3.modules.mind import Mind
 from i3.modules.world import World, WorldSpec
 
-from i3.runtime.personal_transition_admission import POLICIES as PRIVATE_TRANSITION_POLICIES
+from i3.runtime.personal_transition_admission import POLICIES as PRIVATE_TRANSITION_POLICIES, TRUTH_MASKED_POLICY
 
 REPLAY_GATE_POLICIES = {"p13_replay_gate_v1": "gate",
                         "p13_replay_gate_zero_perceived_cost_v1": "zero_perceived_cost",
@@ -132,6 +132,8 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
             "name": decision_policy, "mode": PRIVATE_TRANSITION_POLICIES[decision_policy],
             "scope": "INTERNAL_DEV_NO_SCIENTIFIC_ADMISSION",
             "admission": admission_receipt}
+        if decision_policy == TRUTH_MASKED_POLICY:
+            manifest["experimental_policy"]["truth_observer"] = "ORIGIN_PREDECISION_WORLD_BIT_EXTERNAL_ONLY_V1"
 
     if decision_policy in REPLAY_GATE_POLICIES:
         manifest["experimental_policy"] = {
@@ -295,6 +297,14 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
         from i3.runtime.personal_transition_observer import SettlementChain
         private_transition_chain = SettlementChain(manifest_id, admission_receipt)
     world = World(spec)
+    origin_truth_observer = None
+    if decision_policy == TRUTH_MASKED_POLICY:
+        from i3.runtime.personal_transition_truth_observer import DetachedTruthObserver
+        origin_truth_observer = DetachedTruthObserver({
+            "manifest_id": manifest_id,
+            "admission_receipt_sha256": digest(admission_receipt),
+            "world_sha256": manifest["world_sha256"],
+            "origin_world": list(spec.spawn)})
     replay_water_observer = None
     if observer_replay_water:
         from i3.runtime.replay_water_observer import ReplayWaterObserver
@@ -393,6 +403,9 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
         capture = world.capture()
         if private_transition_chain is not None:
             private_transition_chain.before_decision(mind, world, capture)
+        if origin_truth_observer is not None:
+            # Observer-only primitive, never added to capture or sent to Mind.
+            origin_truth_observer.before(world, world.t + 1, private_transition_chain.pre)
         if next_decision_observer is not None:
             next_decision_observer.before_decision(capture,world.laws)
         action, param, work, info = mind.decide(capture, allowance)
@@ -528,6 +541,8 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
                                 "funding_phases": phases})
         if private_transition_chain is not None:
             private_transition_chain.after_settlement(mind, world, info, world.t, evidence_head)
+        if origin_truth_observer is not None:
+            origin_truth_observer.after(private_transition_chain.rows[-1], world.t)
         if keep_trace:
             record["cognitive_work"] = asdict(work)
             record["cognitive_accounting"] = accounting
@@ -842,6 +857,9 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
     if private_transition_chain is not None:
         out["experimental_policy"] = dict(manifest["experimental_policy"])
         out["private_transition_settlement"] = private_transition_chain.finish(
+            out["evidence_head"], out["terminal"], steps)
+    if origin_truth_observer is not None:
+        out["private_origin_truth_witness"] = origin_truth_observer.finish(
             out["evidence_head"], out["terminal"], steps)
     if keep_trace:
         out["trace"] = trace
