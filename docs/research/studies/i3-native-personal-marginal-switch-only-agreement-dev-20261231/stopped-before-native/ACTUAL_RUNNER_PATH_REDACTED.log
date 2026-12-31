@@ -1,0 +1,34 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "<I3_CHECKOUT>/tools/i3_origin_marginal_switch_only_agreement_dev/operator_runner.py", line 26, in <module>
+    if __name__=='__main__':print(json.dumps(run(*sys.argv[1:]),sort_keys=True))
+                                             ^^^^^^^^^^^^^^^^^^
+  File "<I3_CHECKOUT>/tools/i3_origin_marginal_switch_only_agreement_dev/operator_runner.py", line 25, in run
+    return execute(repo/STUDY/'PLAN.json',d/'BINDING.json',d/'EXCLUSION_DELTA.json',d/'CONSUMED_ONCE.json',marker,root)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<I3_CHECKOUT>/tools/i3_origin_marginal_switch_only_agreement_dev/transport.py", line 146, in execute
+    verify_remote_marker(plan,plan_raw,binding_raw,delta_raw,marker_raw,marker_commit,root,pins())
+  File "<I3_CHECKOUT>/tools/i3_origin_marginal_switch_only_agreement_dev/transport.py", line 114, in verify_remote_marker
+    verify_ci(lock['ci_run'],lock['ci_head'],lock['source_commit'],lock['ci_tree'])
+  File "<I3_CHECKOUT>/tools/i3_private_transition_dev/transport.py", line 33, in verify_ci
+    ci=get('/actions/runs/'+str(run));need(ci['id']==run and ci['head_sha']==head and ci['event']=='pull_request' and ci['status']=='completed' and ci['conclusion']=='success' and ci['name']=='I3 proposal software checks' and ci['run_attempt']==1 and ci['repository']['full_name']==REPO,'CI receipt')
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<I3_CHECKOUT>/tools/i3_private_transition_dev/transport.py", line 23, in get
+    with build_opener(NoRedirect()).open(Request(url,headers={'Accept':'application/vnd.github+json','User-Agent':'i3-private-transition-dev'}),timeout=30) as r:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<PYTHON_STDLIB>/urllib/request.py", line 521, in open
+    response = meth(req, response)
+               ^^^^^^^^^^^^^^^^^^^
+  File "<PYTHON_STDLIB>/urllib/request.py", line 630, in http_response
+    response = self.parent.error(
+               ^^^^^^^^^^^^^^^^^^
+  File "<PYTHON_STDLIB>/urllib/request.py", line 559, in error
+    return self._call_chain(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "<PYTHON_STDLIB>/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "<PYTHON_STDLIB>/urllib/request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 403: Forbidden
