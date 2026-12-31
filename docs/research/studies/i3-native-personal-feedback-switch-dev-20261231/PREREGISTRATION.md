@@ -1,0 +1,21 @@
+# Paid personal feedback — internal DEV preregistration only
+
+Exact transport base: 4d198811ca76a0957b7702ce96498cc82efaab8c. Qualified masked feedback source: 7098183e935c312e218bbda0c29693697f3ae6a8; 297 engine files; SHA-256 c3dd688f1f9c7ab2594566c8617e8ffebe36fb69a37c1384b06c48f9c471fa30; CPython 3.12.16. 128 arms / 64 pairs / maximum 6,144 ticks / 320 candidate numeric coordinates. Study design SHA-256 3e60e0ba523ebdf366a9c05b99ffbec8676fc7d14ad234889e603303f31a43f8. No native exposure, reservation, M11 clearance or Stage2 admission.
+
+Fixed READOUT_METHOD.md defines the engineering question: can a prospectively issued and paid prediction be settled only using the individual's own funded observation at the exact planned time, with genuine cognitive charge? Both arms use the same masked native feedback policy; only the detached external truth witness differs. No feedback content enters action scoring, learning, movement or information acquisition. Parity must cover native decisions, body, funding, learning, private feedback and independently replayed water. No causal comparison with older cohorts is justified because the new work charges can change body state.
+
+64 new full origin schedules are distinct from the 295 previously reviewed structural profiles; 32 matched contexts, balanced offsets for each context, four switch-direction/block cells, 16 pairs assigned per cell, switch after capture 12, 12+18+18 capture blocks. Primary descriptive subset is supported predictions at gap three, source and target after 12 in same segment and target within horizon. Require engineering coverage of >=8 settled personal forecasts and >=4 contributing pairs independently per cell; report incomplete coverage without forcing perception or modifying allocation. External accuracy on all actual observable-by-detached-witness labels and conditional personal feedback accuracy on paid personal settlement are separate estimands. Count forecasts, distinct acquisitions, registrations, unpaid/missing/expired/collision/terminal outcomes, and exact work. A capture can settle multiple forecasts; missing is not error. Time planned is not proof of actual arrival. Constant .5 is only a detached comparator; no adaptive or pooled decision gate.
+
+Exact review of 368 head/tag refs and 1473 current pull heads; retained forensic graph 69476 objects, 22089 blobs, 544670624 bytes, 1600 coordinate representations checked, no matching blobs. 28 restored native corpora (9184 files, 236632967 bytes, 1728 original gzip, 1347088232 decoded bytes) plus three separately consumed technical stops, 4,784 known consumed numeric coordinates. Both Python interpreters reproduced history and payload scans. No overlap/matches within reviewed scope; global freshness and external independence NOT_ESTABLISHED. Raw public refs must be checked again after prereg merge before one-time consumption.
+
+## Immutable file pins (SHA-256)
+- PLAN.json: `9a7591c10dcb2ce89f5fba529512e90d1155ee10f8ccd22716647dea10964e6b`
+- COORDINATE_CANDIDATE.json: `8d5d3439fa1deb059801783ab9a03aa9f3038e20334cbcddba56126995bbf974`
+- HISTORY_CANDIDATE_SCAN.json: `6de057b10fba54323eccdb1c5caeac41206c54c20a62618567fc50b4e29e74a8`
+- RESTORED_PAYLOAD_SCAN.json: `cf215ba99917f8551ac71a24e787d365bc994eef2847b9a0dc6be3cfc6b2f27f`
+- HISTORY_REFS.json: `2c3be400628f4274d1cf75a3d70bba4dbc67aee05f0c9bb2b46014ae82d72c2e`
+- REFRESH_RECEIPT.json: `39ac2d6847dbe1fe8850267ac41c641a646f0ffd1419131e588b13edcbc51b05`
+
+## Execution restriction
+
+Only source-locked transport, exact CI, live ref delta and canonical create-only handoff. Before reservation, exact source and preregistration CI identities and trees and final public-core quota >=20 are mandatory. Denial before consumption is fail-closed. Actual runner re-verifies exact CI receipts and all remote/Git evidence. No fallback, 403 retry or credential substitution. A consumed attempt is never replayed, even if technical failure precedes native entry. Within the single pre-native transaction only, exact read-only Git refs may recover specifically observed HTTP 503 exit 128 twice (2 and 5 second backoff), rejecting all other errors and all ref or byte mismatches. Preserve originals/partials, stop receipt and cold result. No scientific verdict.
