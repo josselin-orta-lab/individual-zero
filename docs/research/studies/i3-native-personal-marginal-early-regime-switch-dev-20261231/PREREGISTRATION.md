@@ -1,0 +1,19 @@
+# Concealed early origin prevalence switch of paid marginal memory — preregistration only, no claim
+
+Exact base: 6b1b7ba405b0dbfc4a91c758c4811e839bd13e49. Exact qualified marginal source: 7728bbcf24921aadc43cc779b2653cc9458c28f0, CPython 3.12.16. 128 arms / 64 pairs / maximum 6,144 ticks / 320 distinct new numeric coordinates. Study design SHA-256 9d33ada45074e1b9e991c18fbb048e8c6ae8564cc43029270adbab0129109a0b. No native exposure, reservation, M11 or Stage2 admission.
+
+The prospective readout is defined in READOUT_METHOD.md. Exactly matched observer/control arms share source, world, seeds, genome, masked cognition and paid work. Thirty-two assigned strata across two blocks, roots, alternative-resource classes and concealed steady-low, steady-high, low-to-high-early, and high-to-low-early origin regimes (3/9 wet physical-change ticks per 12; switch at stock-change tick 13 before capture 14); two pairs per stratum. Both arms share the unchanged explicitly paid eight-stamp marginal estimate, somatic pulse, funded route and masked baseline; only the additional detached origin-stock observer differs. The primary descriptive metric is the fixed Beta(1,1) marginal estimate versus reference and constant 0.5 on identical supported planned rows, separately by four regimes, two blocks, four planned target-time phases (<=13, 14–25, 26–37, 38–48), with boundary-crossing and same-side queries separated; raw marginal is secondary. The externally assigned rate is a descriptive benchmark only; assigned rate, seed, and future schedule are not inputs to cognition; only individually acquired local pulses can be used. Retained paid-stamp renewal at measurement time is a separate prospective cold diagnostic as specified in READOUT_METHOD.md, never exposed to policy. No policy use or efficacy gate. Complete native parity is mandatory and distinct from supported planned-time label coverage. The planned arrival stock label is an exogenous schedule witness, not actual travel or a causal policy effect. Report all missing and censored cases; no resampling or future data input.
+
+Exact reviewed scope: 353 public head/tag refs and 1450 current pull heads; mirror retains prior public snapshots and recovered forensic bundle. 63044 reachable objects, 17514 blobs, 416302728 bytes, 1600 coordinate representations checked, no matching blobs. 22 restored native corpora (4912 files, 119776741 bytes, 960 original gzip, 692050374 decoded bytes) plus two separately consumed technical stops, 2,544 known consumed numeric coordinates. No overlap/matches in reviewed scope; global freshness and external independence NOT_ESTABLISHED. The raw live ref snapshot must be checked again after prereg merge before a one-time actual marker is created.
+
+## Immutable file pins (SHA-256)
+- PLAN.json: `3f724ca8a57f4b3ba9ffa12955e4ad0b8064138c4e9846d9e953db7052918a1a`
+- COORDINATE_CANDIDATE.json: `93bcb95718dd0accb2b5e5353a67eebb41dc7a1bdbebcb9194f91fab6108d2de`
+- HISTORY_CANDIDATE_SCAN.json: `88dcc58481bc23d227d962f7d80b12beffcff95bdaf319dc79f5111d2fcb6ddc`
+- RESTORED_PAYLOAD_SCAN.json: `d4670dcf66bf8d73d4256dfcf9cc8d2213c2f9bd1fb3a6763ef04261d9419ceb`
+- HISTORY_REFS.json: `4fcd835d9943aa17088aab12463a9f2ef8a8b0e3f429b3bfe724717252c9564d`
+- REFRESH_RECEIPT.json: `70e5a3a57e0c807ce6e7ed91a12d823b3b398d8e8f5b6a9336a6fcf42b100889`
+
+## Execution restriction
+
+The operator uses the source-locked transport, exact CI, live ref delta, and canonical create-only local handoff common to preclaim and runner. A consumed attempt is never replayed, even if technical failure precedes native entry. Within the single pre-native transaction only, the exact read-only Git ref request can recover the specifically observed HTTP 503 exit 128 twice (2 and 5 second backoff), rejecting all other errors and all ref or byte mismatches. Raw originals/partials, stop receipt and cold result are preserved. No scientific verdict.
