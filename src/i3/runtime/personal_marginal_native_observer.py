@@ -1,0 +1,60 @@
+"""Detached marginal settlement witness for guarded masked DEV lives.
+
+The runtime, not this observer, advances the local somatic pulse only after a
+successful physical body step. Validate exact body occurrence, paid history
+and query primitives and full native state continuity. No future stock enters
+Mind and no scientific verdict. This is native evidence, not full World replay.
+"""
+from dataclasses import asdict
+from i3.runtime.provenance import digest,canonical
+from i3.runtime.personal_transition_observer import state_digest
+from i3.runtime.personal_temporal_memory_witness import initial,state,delta,work,hx
+from i3.runtime.personal_marginal_memory_witness import verify_step as validate_step
+from i3.runtime.personal_marginal_admission import PULSE_LAW
+SCHEMA='i3-internal-dev-marginal-settlement/v1';SCOPE='INTERNAL_DEV_NO_SCIENTIFIC_VERDICT'
+
+def need(ok,msg):
+    if not ok:raise RuntimeError(msg)
+
+def snapshot(m):
+    q=m._temporal_memory
+    return state({'pulse':q._pulse,'slots':[list(v) if v is not None else None for v in q._slots],'cursor':q._cursor,'latest':q._latest})
+
+class MarginalSettlementChain:
+    def __init__(self,manifest_id,admission_receipt):
+        need(hx(manifest_id),'marginal manifest identity')
+        self.context={'manifest_id':manifest_id,'admission_receipt_sha256':digest(admission_receipt),'pulse_law':PULSE_LAW};self.context_sha=digest(self.context);self.head=self.context_sha;self.rows=[];self.pre=None;self.pending=None;self.body_event=None
+    def before_decision(self,m,world,capture):
+        need(self.pre is None and self.pending is None and self.body_event is None,'unsettled previous marginal turn')
+        before=snapshot(m);native=state_digest(m,world);need(world.t==len(self.rows) and before['pulse']==len(self.rows),'marginal native chronology')
+        if self.rows:need(self.rows[-1]['post_native_state_sha256']==native and self.rows[-1]['after_settlement']==before,'native/private marginal continuity')
+        else:need(before==initial(),'marginal memory not virgin at birth')
+        self.pre={'pre_native_state_sha256':native,'capture_sha256':digest(capture),'before':before}
+    def after_decision(self,m,info):
+        need(self.pre is not None and self.pending is None and self.body_event is None,'marginal decision without pre-state')
+        receipt=info['dev_personal_marginal'];need(receipt['scope']=='INTERNAL_DEV_PERSONAL_MARGINAL_DECISION' and receipt['mode']=='masked','wrong marginal policy receipt')
+        post=snapshot(m);query=receipt['query'];route=None
+        if query['status']!='NOT_OFFERED':
+            target='goto-boire:0,0';need(receipt['target']=='BRANCH_MIX_WITH_OPTIONAL_DISPOSITION' and len([x for x in info['observer']['score_witness'] if x['option']==target])==1,'optional query not on funded target')
+            p,travel=m._presence[target];need(p==query['baseline_p']==query['used_p'] and type(travel) is list and 1<=len(travel)<=4096 and all(type(a) is tuple and a==('se_deplacer',) for a in travel),'funded plan witness differs')
+            if query['status']=='MEASURED':need(query['raw_receipt']['planned_moves']==len(travel),'funded plan offset differs')
+            mix=receipt['branch_mix'];chunks=(len(travel)+mix['simulation_horizon']-1)//mix['simulation_horizon'];need(mix['travel_chunks']==chunks and mix['success_steps']>chunks and mix['failure_steps']>=chunks,'target resource simulation not fully funded');need(mix['content_applied'] is False and mix['baseline_p']==p and mix['baseline_mixed_return']==mix['consumed_mixed_return']==p*mix['success_return']+(1.-p)*mix['failure_return'],'masked branch mix differs')
+            route={'target':target,'travel_moves':len(travel),'travel_sha256':digest(travel),'baseline_p':p}
+        else:need('branch_mix' not in receipt,'no query but marginal mix claimed')
+        self.pending={'after_decision':post,'info_sha256':digest(info),'storage':receipt['storage'],'query':query,'route':route}
+    def after_body(self,m,world,result):
+        # Called after actual world.step and the runtime-owned pulse advance.
+        need(self.pre is not None and self.pending is not None and self.body_event is None,'absent or duplicate physical settlement')
+        t=len(self.rows)+1;after=snapshot(m);need(world.t==t and tuple(result['body'])==tuple(world.body) and tuple(result['dead'])==tuple(world.dead),'physical body occurrence differs')
+        need(after==self.pending['after_decision']|{'pulse':t},'marginal pulse did not advance exactly once after body step')
+        self.body_event={'t':t,'physical_body':list(world.body),'dead':list(world.dead),'after_settlement':after}
+    def after_settlement(self,m,world,info,t,native_step_head):
+        need(self.pre is not None and self.pending is not None and self.body_event is not None and t==world.t==self.body_event['t']==len(self.rows)+1 and hx(native_step_head),'native marginal settlement chronology')
+        need(snapshot(m)==self.body_event['after_settlement'] and digest(info)==self.pending['info_sha256'],'learning changed marginal memory or receipt')
+        validate_step(self.pre['before'],self.pending['after_decision'],self.body_event['after_settlement'],self.pending['storage'],self.pending['query'])
+        primitive=self.pre|self.pending|self.body_event|{'native_step_head':native_step_head,'post_native_state_sha256':state_digest(m,world)}
+        item={'previous':self.head,'context_sha256':self.context_sha,**primitive};self.head=digest(item);self.rows.append(item|{'head':self.head});self.pre=None;self.pending=None;self.body_event=None
+    def finish(self,native_terminal_head,terminal,steps_lived):
+        need(self.pre is None and self.pending is None and self.body_event is None and len(self.rows)==steps_lived and hx(native_terminal_head) and terminal in ('dead','censored'),'incomplete marginal terminal')
+        head=digest({'previous':self.head,'context_sha256':self.context_sha,'native_terminal_head':native_terminal_head,'steps_lived':steps_lived,'terminal':terminal})
+        return {'schema':SCHEMA,'scope':SCOPE,'context':self.context,'rows':self.rows,'head':head,'scientific_verdict':'NOT_ISSUED'}
