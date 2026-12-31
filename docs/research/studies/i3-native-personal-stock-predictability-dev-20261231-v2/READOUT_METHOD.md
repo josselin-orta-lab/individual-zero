@@ -1,0 +1,12 @@
+# Prospective readout: stock persistence challenge v2 (draft, no native exposure)
+
+The already fixed estimators are the native masked baseline p, the measured empirical q, and the same arithmetic weight-2 shrinkage. Do not select or refit estimators, thresholds, or cells after exposure. This positive-control question is whether temporal structure changes the relative quality of the existing estimator on the actual paid supported opportunities, not whether the policy improves.
+
+For each of 32 assigned pairs and both arms, record:
+- Assigned and observed pre-decision stock marginals and lag-one agreement; complete/censored/dead/stopped disposition and settled physical ticks.
+- All optional offer and payment dispositions, insufficient support and missing truth (not a label), supported labels, and per-arm mean squared errors on the identical supported-label rows for p, q and the fixed shrinkage.
+- Actual personal paid epoch gap versus physical elapsed ticks, matched slot gap discrepancies, and retained observation versus world truth. A discrepancy is neither corrected nor ignored.
+
+Per arm and pair define (d_q=mathrm{MSE}(q)-mathrm{MSE}(p)), (d_s=mathrm{MSE}(q_s)-mathrm{MSE}(p)). Negative is favorable, positive adverse. Compute (D_q=d_{q,mathrm{clustered}}-d_{q,mathrm{scattered}}) and analogous (D_s) **only if both arms have supported labels**, otherwise explicitly undefined. No zero imputation. This is a relative comparison of two different actual paid-label sets, not a counterfactual or causal effect. Give each comparable pair equal weight within each of the eight assigned strata and report all paired sign counts, denominators, mean deltas and arm-specific means. Also retain the existing per-label cell summaries without presenting them as independent samples. Distinguish primary raw q from secondary fixed shrinkage; never substitute the latter if raw q fails.
+
+For planning a later internal policy experiment, a deliberately conservative DEV screening condition is a complete cold result, all 8 strata have at least 3/4 comparable pairs, and both mean (D_q<0) and mean clustered (d_q<0) in all 8 strata. This condition is a research continuation heuristic only, not significance, external independence, or Stage2 admission. A weak, mixed, or missing result is not grounds to replay, change seeds, or search for a positive threshold. A later policy experiment would also need a distinct prediction target appropriate to action arrival, and independently funded content intervention. It is not authorized by this protocol.

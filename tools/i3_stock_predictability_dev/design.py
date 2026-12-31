@@ -5,7 +5,7 @@ from i3.modules.body import BodyLaws
 from i3.runtime.provenance import world_snapshot,digest
 from .schedule import DOMAIN,BLOCKS,ROOTS,ECOLOGIES,ARMS,HORIZON,REPLICATES,WATER_DECAY,coordinate,stock,agreement
 POLICY='dev_personal_transition_truth_masked_v1'
-GATE={'complete_pairs':32,'paired_inputs':'ONLY_ORIGIN_STOCK_TIMELINE_DIFFERS_MATCHED_6_OF_12_EACH_BLOCK',
+GATE={'complete_pairs':32,'paired_inputs':'ONLY_ORIGIN_STOCK_TIMELINE_DIFFERS_MATCHED_6_OF_12_AND_BLOCK_END_BITS',
       'stock_manipulation':'REPORT_ACTUAL_ASSIGNED_LAG1_AGREEMENT_PER_PAIR_NO_RESAMPLING',
       'water_replay':'EXACT_ALL_SETTLED_TICKS_STOCK_HYDRATION_POSITION_AND_URGENCY',
       'truth_coverage':'COMPLETE_ORIGIN_BIT_WITNESS_EVERY_ARM',
@@ -27,7 +27,7 @@ def design():
                     coords|=c;genome=mutate(midpoint(),gs,scale=.01)
                     origins={a:stock(ws,'origin',rep,a) for a in ARMS}
                     alternative=[1]*(HORIZON+1) if ei==0 else stock(ws,'alternative',rep,ARMS[0])
-                    contrasts.append({'pair':pair,'assigned_predecision_lag1_agreement':{a:agreement(v[:HORIZON]) for a,v in origins.items()},'same_scheduled_wet_count':sum(origins[ARMS[0]])==sum(origins[ARMS[1]])})
+                    contrasts.append({'pair':pair,'assigned_predecision_lag1_agreement':{a:agreement(v[:HORIZON]) for a,v in origins.items()},'same_scheduled_wet_count':sum(origins[ARMS[0]])==sum(origins[ARMS[1]]),'same_predecision_block_wet_counts':all(sum(origins[ARMS[0]][i:i+12])==sum(origins[ARMS[1]][i:i+12]) for i in range(0,HORIZON,12))})
                     order=ARMS if (bi+ri+ei+rep)%2==0 else ARMS[::-1]
                     for arm in order:
                         origin=origins[arm]

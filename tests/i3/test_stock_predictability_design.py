@@ -34,14 +34,15 @@ class DesignTest(unittest.TestCase):
             wa,oa,ca=split(a);wb,ob,cb=split(b)
             self.assertEqual(wa,wb);self.assertEqual(oa,ob)
             self.assertNotEqual(ca,cb)
+            self.assertEqual([x[3] for x in ca[11::12]],[x[3] for x in cb[11::12]])
             self.assertEqual(wa['laws']['water_decay'],.8)
     def test_fixed_manipulation_no_resampling(self):
         r=self.plan['assigned_stock_contrasts']
         self.assertEqual(len(r),32)
-        self.assertTrue(all(z['same_scheduled_wet_count'] for z in r))
+        self.assertTrue(all(z['same_scheduled_wet_count'] and z['same_predecision_block_wet_counts'] for z in r))
         deltas=[z['assigned_predecision_lag1_agreement'][ARMS[1]]-z['assigned_predecision_lag1_agreement'][ARMS[0]] for z in r]
         # Witness actual selected fixed namespace, not a resampling criterion.
-        self.assertEqual((min(deltas),max(deltas),sum(deltas)),(6,21,481))
+        self.assertEqual((min(deltas),max(deltas),sum(deltas)),(6,26,524))
     def test_stock_context_and_alternative(self):
         for rep in range(REPLICATES):
             for source in ('origin','alternative'):
