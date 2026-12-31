@@ -12,7 +12,8 @@ from i3.modules.genome import digest as genome_digest
 from i3.runtime.provenance import digest,canonical
 
 TRUTH_MASKED_POLICY='dev_personal_transition_truth_masked_v1'
-POLICIES={'dev_personal_transition_visible_v1':'visible','dev_personal_transition_masked_v1':'masked',TRUTH_MASKED_POLICY:'masked'}
+ARRIVAL_TRUTH_MASKED_POLICY='dev_personal_transition_arrival_truth_masked_v1'
+POLICIES={'dev_personal_transition_visible_v1':'visible','dev_personal_transition_masked_v1':'masked',TRUTH_MASKED_POLICY:'masked',ARRIVAL_TRUTH_MASKED_POLICY:'masked'}
 PROTOCOL='I3_DEV_PERSONAL_TRANSITION_INTERNAL_ONLY'
 H64=re.compile('[0-9a-f]{64}\\Z')
 H40=re.compile('[0-9a-f]{40}\\Z')
