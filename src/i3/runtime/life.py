@@ -17,7 +17,7 @@ from i3.runtime.provenance import build_manifest, digest
 from i3.modules.mind import Mind
 from i3.modules.world import World, WorldSpec
 
-from i3.runtime.personal_transition_admission import POLICIES as PRIVATE_TRANSITION_POLICIES, TRUTH_MASKED_POLICY
+from i3.runtime.personal_transition_admission import POLICIES as PRIVATE_TRANSITION_POLICIES, TRUTH_MASKED_POLICY, ARRIVAL_TRUTH_MASKED_POLICY
 
 REPLAY_GATE_POLICIES = {"p13_replay_gate_v1": "gate",
                         "p13_replay_gate_zero_perceived_cost_v1": "zero_perceived_cost",
@@ -132,8 +132,10 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
             "name": decision_policy, "mode": PRIVATE_TRANSITION_POLICIES[decision_policy],
             "scope": "INTERNAL_DEV_NO_SCIENTIFIC_ADMISSION",
             "admission": admission_receipt}
-        if decision_policy == TRUTH_MASKED_POLICY:
+        if decision_policy in (TRUTH_MASKED_POLICY, ARRIVAL_TRUTH_MASKED_POLICY):
             manifest["experimental_policy"]["truth_observer"] = "ORIGIN_PREDECISION_WORLD_BIT_EXTERNAL_ONLY_V1"
+        if decision_policy == ARRIVAL_TRUTH_MASKED_POLICY:
+            manifest["experimental_policy"]["arrival_observer"] = "FUNDED_ORIGIN_TRAVEL_OFFSET_EXTERNAL_ONLY_V1"
 
     if decision_policy in REPLAY_GATE_POLICIES:
         manifest["experimental_policy"] = {
@@ -298,13 +300,21 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
         private_transition_chain = SettlementChain(manifest_id, admission_receipt)
     world = World(spec)
     origin_truth_observer = None
-    if decision_policy == TRUTH_MASKED_POLICY:
+    if decision_policy in (TRUTH_MASKED_POLICY, ARRIVAL_TRUTH_MASKED_POLICY):
         from i3.runtime.personal_transition_truth_observer import DetachedTruthObserver
         origin_truth_observer = DetachedTruthObserver({
             "manifest_id": manifest_id,
             "admission_receipt_sha256": digest(admission_receipt),
             "world_sha256": manifest["world_sha256"],
             "origin_world": list(spec.spawn)})
+    arrival_observer = None
+    if decision_policy == ARRIVAL_TRUTH_MASKED_POLICY:
+        from i3.runtime.personal_transition_arrival_observer import DetachedArrivalObserver
+        arrival_observer = DetachedArrivalObserver({
+            "manifest_id": manifest_id,
+            "admission_receipt_sha256": digest(admission_receipt),
+            "world_sha256": manifest["world_sha256"],
+            "origin_world": list(spec.spawn), "horizon": horizon})
     replay_water_observer = None
     if observer_replay_water:
         from i3.runtime.replay_water_observer import ReplayWaterObserver
@@ -411,6 +421,11 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
         action, param, work, info = mind.decide(capture, allowance)
         if private_transition_chain is not None:
             private_transition_chain.after_decision(mind, info)
+        if arrival_observer is not None:
+            # Observer-only offset from the already funded, scored plan. No
+            # extra decision, capture, random draw, future state or policy input.
+            arrival_observer.after_decision(mind, info, world.t + 1,
+                                            private_transition_chain.pre)
         if next_decision_observer is not None:
             next_decision_observer.after_decision(action,param,work,info)
         if competition_trace is not None:
@@ -543,6 +558,8 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
             private_transition_chain.after_settlement(mind, world, info, world.t, evidence_head)
         if origin_truth_observer is not None:
             origin_truth_observer.after(private_transition_chain.rows[-1], world.t)
+        if arrival_observer is not None:
+            arrival_observer.after(private_transition_chain.rows[-1], world.t)
         if keep_trace:
             record["cognitive_work"] = asdict(work)
             record["cognitive_accounting"] = accounting
@@ -860,6 +877,9 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
             out["evidence_head"], out["terminal"], steps)
     if origin_truth_observer is not None:
         out["private_origin_truth_witness"] = origin_truth_observer.finish(
+            out["evidence_head"], out["terminal"], steps)
+    if arrival_observer is not None:
+        out["private_origin_arrival_witness"] = arrival_observer.finish(
             out["evidence_head"], out["terminal"], steps)
     if keep_trace:
         out["trace"] = trace
