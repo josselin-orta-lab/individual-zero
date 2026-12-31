@@ -1,0 +1,11 @@
+# Internal DEV cold ledger, 29 completed cohorts and three separate zero-life stops
+
+This is a technical evidence ledger, not a pooled scientific study. The previous 28-cohort ledger is frozen and cold revalidated before adding the personal feedback switch cohort. New evidence is scoped to the exact source, preregistration, consumed marker and original branch; original 712-file subtree was restored and re-read on Python 3.11 and 3.12. All 128 lives and 64 matched pairs completed, 6,144 ticks. Coverage is incomplete (2/4 primary cells), despite exact masked observer parity.
+
+The cohort registered 275 supported forecasts. 128 received a paid personal settlement from 127 distinct paid target observations; 145 had no visible observation at the due tick, and two remained terminal-pending. No score is assigned to absent information. The primary subset has 110 forecasts, 36 settled and 74 invisible; no pooled criterion, no causal comparison of conditional personal versus detached external accuracy. The prospective minimum of eight settled forecasts and four contributing pairs per cell is descriptive engineering coverage only. No score changes policy.
+
+The two ancillary reports independently reduce exact restored bytes: actual component work (not a no-feedback counterfactual) and cross-tabulation of registration, paid exposure, settlement and missing dispositions. For one arm per pair, the actual declared and settled component bill is 1,915 cycles and 12,024 memory items (40.7048 energy, 95.75 vigilance). Both arms have identical component receipts. The mechanism is not shown to yield an adaptive advantage.
+
+Cumulative totals: 29 completed internal DEV cohorts, 1,856 lives, 82,816 ticks, 848 matched seed pairs, 4,464 complete-study coordinates and 640 separately stopped coordinates, 5,104 known consumed coordinates; 9,896 original files, 257,456,164 bytes. Historical exclusions are scoped, not global freshness. External independence and full-state replay are not established. Scientific verdict NOT_ISSUED. Stage2 remains HOLD, M11 deferred.
+
+See REGISTRY.json for fixed source and evidence pins, COHORT_LEDGER.json for exact reductions, and frozen original commit 79b5836ed0c786b4f078e2096484e52e2485ef77.
