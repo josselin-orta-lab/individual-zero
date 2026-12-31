@@ -1,0 +1,13 @@
+# Twenty distinct internal DEV cohorts — frozen read-only ledger
+
+This ledger reproduces the nineteen-cohort ledger byte-for-byte, then verifies a new, distinct original corpus from the paid personal marginal memory masked study, including exact custody, exact paired native observer parity and fixed descriptive planned-arrival readout. Two earlier consumed technical stops are preserved separately (zero native lives). No native life execution, pooled effect, external independence, mediation or scientific admission.
+
+## Verified new study (20th)
+- 64/64 sealed native lives, 32/32 paired observer parity, 3,072 motor ticks. Both arms share the same paid marginal memory and masked decision content; only detached stock observation differs. This is not a memory benefit comparison.
+- 141 paid acquisitions, all supported (minimum two retained stamps); 139 within horizon, all corroborated with actual world capture at the planned tick; 2 outside horizon; 867 no offer, 528 not measured, 1,536 truth-arm ticks. 24/32 pairs, 14/16 assigned strata; two repeat strata have zero paid acquisitions. No imputed error and no actual arrival/drinking claim. Status `DEV_MARGINAL_PARITY_PASS_LABEL_COVERAGE_INCOMPLETE`.
+- Descriptive MSE on 139 common planned-time rows: baseline 0.3468287502018329, primary Beta(1,1) marginal 0.29601603524436687, raw marginal 0.31380086746928987. Primary beats reference in both blocks and all 14 supported cells. A constant 0.5 has MSE 0.25 on binary labels, better than the marginal in both blocks. The latter is a post-cold descriptive reference, not a new preregistered gate or native policy. Neither relative error reduction nor lower declared cost establishes adaptive value. Content stayed masked.
+- Actual frozen truth-arm work: 764 stored stamps, 764 cycles/3,820 memory items; 141 paid measurements, 1,692 cycles including appraisal/1,833 memory items. Excludes other appraisals and total metabolism; no cross-cohort causal cost comparison.
+- Originals `4b6bfeedbbfce1d298bdedd60dc391161bbcaea1`, claim `00b2ade34089481a1a0970d0f96e7160140726b1`. 360 files, 9,752,498 stored bytes; 64 decoded gzip originals, 55,460,805 decoded bytes. Fresh independent Git restore and identical cold/readout bytes on CPython 3.11 and 3.12. Inputs and digests in REGISTRY.json.
+
+## Cumulative technical evidence
+20 actual cohorts, 736 lives, 29,056 ticks, 288 paired seeds, 1,664 native numeric coordinates plus 320 separately consumed by two technical stops (1,984 known). 3,664 native original files, 86,023,714 stored bytes. No pooled scientific efficacy gate; Stage2 HOLD_NO_VERDICT, M11 deferred.
