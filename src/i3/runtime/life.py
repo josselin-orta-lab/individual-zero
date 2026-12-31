@@ -18,6 +18,7 @@ from i3.modules.mind import Mind
 from i3.modules.world import World, WorldSpec
 
 from i3.runtime.personal_transition_admission import POLICIES as PRIVATE_TRANSITION_POLICIES, TRUTH_MASKED_POLICY, ARRIVAL_TRUTH_MASKED_POLICY
+from i3.runtime.personal_temporal_admission import POLICIES as TEMPORAL_POLICIES, TRUTH_MASKED_POLICY as TEMPORAL_TRUTH_POLICY, PROTOCOL as TEMPORAL_PROTOCOL
 
 REPLAY_GATE_POLICIES = {"p13_replay_gate_v1": "gate",
                         "p13_replay_gate_zero_perceived_cost_v1": "zero_perceived_cost",
@@ -51,8 +52,10 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
             "personal_shared_prior_candidate_i_v1",
             "personal_shared_prior_candidate_i_omega0_ablation_v1",
             "candidate_f_shadow_upper_cost_reference_controller_v1",
-            *REPLAY_GATE_POLICIES, *PRIVATE_TRANSITION_POLICIES):
+            *REPLAY_GATE_POLICIES, *PRIVATE_TRANSITION_POLICIES, *TEMPORAL_POLICIES):
         raise ValueError("unknown decision policy")
+    if protocol==TEMPORAL_PROTOCOL and decision_policy not in TEMPORAL_POLICIES:
+        raise PermissionError("temporal DEV protocol requires a guarded temporal policy")
     admission_receipt = None
     if decision_policy in REPLAY_GATE_POLICIES:
         # ADR-0017/ADR-0019: a replay-gate life runs only with a guard-minted
@@ -69,6 +72,14 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
         if any((observer_resource_acquisition, observer_replay_water,
                 observer_realstate_content_fork, observer_next_decision_replay)):
             raise PermissionError("private DEV policy forbids other observer interventions")
+    elif decision_policy in TEMPORAL_POLICIES:
+        from i3.runtime.personal_temporal_admission import Ticket as TemporalTicket
+        if type(admission) is not TemporalTicket or protocol != TEMPORAL_PROTOCOL:
+            raise PermissionError("temporal DEV policy requires exact prospective admission")
+        if keep_trace is not True or observer_decision_diagnostics is not True or observer_full_competition is not True or observer_mind_digest is not True:
+            raise PermissionError("temporal DEV policy requires full native trace and postmortem state digests")
+        if any((observer_resource_acquisition, observer_replay_water, observer_realstate_content_fork, observer_next_decision_replay)):
+            raise PermissionError("temporal DEV policy forbids other observer interventions")
     elif admission is not None:
         raise ValueError("admission tickets are only defined for guarded policies")
     if decision_policy != "reference" and (
@@ -137,6 +148,12 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
         if decision_policy == ARRIVAL_TRUTH_MASKED_POLICY:
             manifest["experimental_policy"]["arrival_observer"] = "FUNDED_ORIGIN_TRAVEL_OFFSET_EXTERNAL_ONLY_V1"
 
+    if decision_policy in TEMPORAL_POLICIES:
+        from i3.runtime.personal_temporal_admission import enter as enter_temporal, PULSE_LAW
+        admission_receipt=enter_temporal(admission,manifest,decision_policy)
+        manifest["experimental_policy"]={"name":decision_policy,"mode":TEMPORAL_POLICIES[decision_policy],"scope":"INTERNAL_DEV_NO_SCIENTIFIC_ADMISSION","admission":admission_receipt,"pulse_law":PULSE_LAW}
+        if decision_policy==TEMPORAL_TRUTH_POLICY:
+            manifest["experimental_policy"]["truth_observer"]="ORIGIN_PREDECISION_WORLD_BIT_EXTERNAL_ONLY_V1"
     if decision_policy in REPLAY_GATE_POLICIES:
         manifest["experimental_policy"] = {
             "name": decision_policy, "mode": REPLAY_GATE_POLICIES[decision_policy],
@@ -298,9 +315,13 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
     if decision_policy in PRIVATE_TRANSITION_POLICIES:
         from i3.runtime.personal_transition_observer import SettlementChain
         private_transition_chain = SettlementChain(manifest_id, admission_receipt)
+    temporal_chain=None
+    if decision_policy in TEMPORAL_POLICIES:
+        from i3.runtime.personal_temporal_native_observer import TemporalSettlementChain
+        temporal_chain=TemporalSettlementChain(manifest_id,admission_receipt)
     world = World(spec)
     origin_truth_observer = None
-    if decision_policy in (TRUTH_MASKED_POLICY, ARRIVAL_TRUTH_MASKED_POLICY):
+    if decision_policy in (TRUTH_MASKED_POLICY, ARRIVAL_TRUTH_MASKED_POLICY, TEMPORAL_TRUTH_POLICY):
         from i3.runtime.personal_transition_truth_observer import DetachedTruthObserver
         origin_truth_observer = DetachedTruthObserver({
             "manifest_id": manifest_id,
@@ -368,6 +389,10 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
         from i3.modules.personal_transition_dev_mind import PersonalTransitionDevMind
         mind_type = PersonalTransitionDevMind
         mind_kwargs["mode"] = PRIVATE_TRANSITION_POLICIES[decision_policy]
+    elif decision_policy in TEMPORAL_POLICIES:
+        from i3.modules.personal_temporal_dev_mind import PersonalTemporalDevMind
+        mind_type=PersonalTemporalDevMind
+        mind_kwargs["mode"]=TEMPORAL_POLICIES[decision_policy]
     elif decision_policy in REPLAY_GATE_POLICIES:
         from i3.modules.p13_replay_gate_mind import P13ReplayGateMind
         mind_type = P13ReplayGateMind
@@ -413,14 +438,19 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
         capture = world.capture()
         if private_transition_chain is not None:
             private_transition_chain.before_decision(mind, world, capture)
+        if temporal_chain is not None:
+            temporal_chain.before_decision(mind,world,capture)
         if origin_truth_observer is not None:
             # Observer-only primitive, never added to capture or sent to Mind.
-            origin_truth_observer.before(world, world.t + 1, private_transition_chain.pre)
+            truth_chain=temporal_chain if temporal_chain is not None else private_transition_chain
+            origin_truth_observer.before(world, world.t + 1, truth_chain.pre)
         if next_decision_observer is not None:
             next_decision_observer.before_decision(capture,world.laws)
         action, param, work, info = mind.decide(capture, allowance)
         if private_transition_chain is not None:
             private_transition_chain.after_decision(mind, info)
+        if temporal_chain is not None:
+            temporal_chain.after_decision(mind,info)
         if arrival_observer is not None:
             # Observer-only offset from the already funded, scored plan. No
             # extra decision, capture, random draw, future state or policy input.
@@ -450,6 +480,11 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
         if work != allowance.work:
             raise ValueError("declared decision bill does not match consumed allowance")
         result = world.step(action, param, work)
+        if temporal_chain is not None:
+            # A settled physical turn advances the local passive pulse once.
+            # Learning debits below do not advance it; no World time is passed.
+            mind.after_temporal_body_settlement()
+            temporal_chain.after_body(mind,world,result)
         if next_decision_observer is not None:
             next_decision_observer.after_outcome(result)
         before_learning = result["body"]
@@ -556,8 +591,11 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
                                 "funding_phases": phases})
         if private_transition_chain is not None:
             private_transition_chain.after_settlement(mind, world, info, world.t, evidence_head)
+        if temporal_chain is not None:
+            temporal_chain.after_settlement(mind,world,info,world.t,evidence_head)
         if origin_truth_observer is not None:
-            origin_truth_observer.after(private_transition_chain.rows[-1], world.t)
+            truth_chain=temporal_chain if temporal_chain is not None else private_transition_chain
+            origin_truth_observer.after(truth_chain.rows[-1], world.t)
         if arrival_observer is not None:
             arrival_observer.after(private_transition_chain.rows[-1], world.t)
         if keep_trace:
@@ -875,8 +913,12 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
         out["experimental_policy"] = dict(manifest["experimental_policy"])
         out["private_transition_settlement"] = private_transition_chain.finish(
             out["evidence_head"], out["terminal"], steps)
+    if temporal_chain is not None:
+        out["experimental_policy"]=dict(manifest["experimental_policy"])
+        out["private_temporal_settlement"]=temporal_chain.finish(out["evidence_head"],out["terminal"],steps)
     if origin_truth_observer is not None:
-        out["private_origin_truth_witness"] = origin_truth_observer.finish(
+        truth_key="private_temporal_truth_witness" if temporal_chain is not None else "private_origin_truth_witness"
+        out[truth_key] = origin_truth_observer.finish(
             out["evidence_head"], out["terminal"], steps)
     if arrival_observer is not None:
         out["private_origin_arrival_witness"] = arrival_observer.finish(
