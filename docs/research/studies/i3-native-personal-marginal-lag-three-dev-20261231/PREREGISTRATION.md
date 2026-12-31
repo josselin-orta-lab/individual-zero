@@ -1,0 +1,19 @@
+# Matched lag-three schedules and fixed last paid stamp — preregistration only, no claim
+
+Exact base: 69cab6a29bffbc0953a67e357e31192c36a0c551. Exact qualified marginal source: 7728bbcf24921aadc43cc779b2653cc9458c28f0, CPython 3.12.16. 128 arms / 64 pairs / maximum 6,144 ticks / 320 distinct new numeric coordinates. Study design SHA-256 a24463dc22d1c34e18346e7a958c259c31d19423383e73f0cb575e5571ba9649. No native exposure, reservation, M11 or Stage2 admission.
+
+The prospective readout is defined in READOUT_METHOD.md. Sixteen assigned strata across two blocks, two roots, two alternative classes and two lag-three regimes; four exact observer/control pairs per stratum. Each assigned 16-capture block has eight wet/eight dry, same leading/trailing three bits and lag-one/lag-two agreement for the matched schedule templates. Low/high lag-three agreement is 3/13 versus 11/13 in each capture block, with full-horizon difference 24/45. The final physical change is separate and equal. Both arms share the unchanged explicitly paid eight-stamp marginal estimate, somatic pulse, funded route and masked native baseline. The fixed detached predictor is Beta(1,1) of the last retained paid subjective bit (2/3 wet or 1/3 dry), without source truth, regime, seed or future schedule as input. Primary actual supported labels are exactly gap three from the last paid stamp to planned future capture within the same 16-capture block; report other gaps and crossing separately. Equal-pair last-stamp-minus-constant high-minus-low per block is the primary descriptive contrast; native, full-eight and fixed recent-four comparators on identical labels, source truth oracle only as a separate external diagnostic. At least four pairs and sixteen primary labels each block/regime indicate descriptive coverage only. Distinct actual paid label sets across regimes are not paired counterfactuals. No additional native calculation, cost reduction, unmasking, efficacy claim or inferred actual travel. Exact observer/control parity is separate from coverage; missing labels are not dry. No resampling or future data input.
+
+Exact reviewed scope: 357 public head/tag refs and 1456 current pull heads; mirror retains prior public snapshots and recovered forensic bundle. 65137 reachable objects, 19009 blobs, 457809796 bytes, 1600 coordinate representations checked, no matching blobs. 24 restored native corpora (6336 files, 158706301 bytes, 1216 original gzip, 910801247 decoded bytes) plus two separately consumed technical stops, 3,184 known consumed numeric coordinates. No overlap/matches in reviewed scope; global freshness and external independence NOT_ESTABLISHED. The raw live ref snapshot must be checked again after prereg merge before a one-time actual marker is created.
+
+## Immutable file pins (SHA-256)
+- PLAN.json: `72720a6b6f521e1d50b01f171c6fb76cb04b326e719c2fe3ebf9da8507a79bc9`
+- COORDINATE_CANDIDATE.json: `d9aed93320575c153524ead7c0bb345f332245d14d19bd3f6e1b74217466cfa8`
+- HISTORY_CANDIDATE_SCAN.json: `55f5918cd853384bf691461a7c57fd314b8a4180a6f396cc3639f4ee2a7fd859`
+- RESTORED_PAYLOAD_SCAN.json: `227be060152c2d4c267837b1f9545046677d4f7bd967499cb22e496b9a58d90c`
+- HISTORY_REFS.json: `671cf7406fd9d767ec689330450cb98b7b0d51b8a5cf6ed146cfdfc04bccf2ba`
+- REFRESH_RECEIPT.json: `dcc36a79ace78825e304832212993927e1c50901929c0bbee36c6dd58db6141f`
+
+## Execution restriction
+
+The operator uses the source-locked transport, exact CI, live ref delta, and canonical create-only local handoff common to preclaim and runner. A consumed attempt is never replayed, even if technical failure precedes native entry. Within the single pre-native transaction only, the exact read-only Git ref request can recover the specifically observed HTTP 503 exit 128 twice (2 and 5 second backoff), rejecting all other errors and all ref or byte mismatches. Raw originals/partials, stop receipt and cold result are preserved. No scientific verdict.
