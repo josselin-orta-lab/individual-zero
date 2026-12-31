@@ -21,6 +21,7 @@ from i3.runtime.personal_transition_admission import POLICIES as PRIVATE_TRANSIT
 from i3.runtime.personal_temporal_admission import POLICIES as TEMPORAL_POLICIES, TRUTH_MASKED_POLICY as TEMPORAL_TRUTH_POLICY, PROTOCOL as TEMPORAL_PROTOCOL
 from i3.runtime.personal_marginal_admission import POLICIES as MARGINAL_POLICIES, TRUTH_MASKED_POLICY as MARGINAL_TRUTH_POLICY, PROTOCOL as MARGINAL_PROTOCOL
 from i3.runtime.personal_feedback_admission import POLICIES as FEEDBACK_POLICIES, TRUTH_MASKED_POLICY as FEEDBACK_TRUTH_POLICY, PROTOCOL as FEEDBACK_PROTOCOL
+from i3.runtime.personal_perceptual_feedback_admission import POLICIES as PERCEPTUAL_FEEDBACK_POLICIES, TRUTH_MASKED_POLICY as PERCEPTUAL_FEEDBACK_TRUTH_POLICY, PROTOCOL as PERCEPTUAL_FEEDBACK_PROTOCOL
 
 REPLAY_GATE_POLICIES = {"p13_replay_gate_v1": "gate",
                         "p13_replay_gate_zero_perceived_cost_v1": "zero_perceived_cost",
@@ -54,7 +55,7 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
             "personal_shared_prior_candidate_i_v1",
             "personal_shared_prior_candidate_i_omega0_ablation_v1",
             "candidate_f_shadow_upper_cost_reference_controller_v1",
-            *REPLAY_GATE_POLICIES, *PRIVATE_TRANSITION_POLICIES, *TEMPORAL_POLICIES, *MARGINAL_POLICIES, *FEEDBACK_POLICIES):
+            *REPLAY_GATE_POLICIES, *PRIVATE_TRANSITION_POLICIES, *TEMPORAL_POLICIES, *MARGINAL_POLICIES, *FEEDBACK_POLICIES, *PERCEPTUAL_FEEDBACK_POLICIES):
         raise ValueError("unknown decision policy")
     if protocol==TEMPORAL_PROTOCOL and decision_policy not in TEMPORAL_POLICIES:
         raise PermissionError("temporal DEV protocol requires a guarded temporal policy")
@@ -62,6 +63,8 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
         raise PermissionError("marginal DEV protocol requires a guarded marginal policy")
     if protocol==FEEDBACK_PROTOCOL and decision_policy not in FEEDBACK_POLICIES:
         raise PermissionError("feedback DEV protocol requires a guarded feedback policy")
+    if protocol==PERCEPTUAL_FEEDBACK_PROTOCOL and decision_policy not in PERCEPTUAL_FEEDBACK_POLICIES:
+        raise PermissionError("perceptual feedback DEV protocol requires a guarded perceptual feedback policy")
     admission_receipt = None
     if decision_policy in REPLAY_GATE_POLICIES:
         # ADR-0017/ADR-0019: a replay-gate life runs only with a guard-minted
@@ -104,6 +107,15 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
         if any((observer_resource_acquisition, observer_replay_water,
                 observer_realstate_content_fork, observer_next_decision_replay)):
             raise PermissionError("feedback DEV policy forbids other observer interventions")
+    elif decision_policy in PERCEPTUAL_FEEDBACK_POLICIES:
+        from i3.runtime.personal_perceptual_feedback_admission import Ticket as PerceptualFeedbackTicket
+        if type(admission) is not PerceptualFeedbackTicket or protocol != PERCEPTUAL_FEEDBACK_PROTOCOL:
+            raise PermissionError("perceptual feedback DEV policy requires exact prospective admission")
+        if keep_trace is not True or observer_decision_diagnostics is not True or observer_full_competition is not True or observer_mind_digest is not True:
+            raise PermissionError("perceptual feedback DEV policy requires full native trace and postmortem state digests")
+        if any((observer_resource_acquisition, observer_replay_water,
+                observer_realstate_content_fork, observer_next_decision_replay)):
+            raise PermissionError("perceptual feedback DEV policy forbids other observer interventions")
     elif admission is not None:
         raise ValueError("admission tickets are only defined for guarded policies")
     if decision_policy != "reference" and (
@@ -189,6 +201,12 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
         admission_receipt=enter_feedback(admission,manifest,decision_policy)
         manifest["experimental_policy"]={"name":decision_policy,"mode":FEEDBACK_POLICIES[decision_policy],"scope":"INTERNAL_DEV_NO_SCIENTIFIC_ADMISSION","admission":admission_receipt,"pulse_law":PULSE_LAW}
         if decision_policy==FEEDBACK_TRUTH_POLICY:
+            manifest["experimental_policy"]["truth_observer"]="ORIGIN_PREDECISION_WORLD_BIT_EXTERNAL_ONLY_V1"
+    if decision_policy in PERCEPTUAL_FEEDBACK_POLICIES:
+        from i3.runtime.personal_perceptual_feedback_admission import enter as enter_perceptual_feedback, PULSE_LAW, DEADLINE_LAW
+        admission_receipt=enter_perceptual_feedback(admission,manifest,decision_policy)
+        manifest["experimental_policy"]={"name":decision_policy,"mode":PERCEPTUAL_FEEDBACK_POLICIES[decision_policy],"scope":"INTERNAL_DEV_NO_SCIENTIFIC_ADMISSION","admission":admission_receipt,"pulse_law":PULSE_LAW,"deadline_law":DEADLINE_LAW}
+        if decision_policy==PERCEPTUAL_FEEDBACK_TRUTH_POLICY:
             manifest["experimental_policy"]["truth_observer"]="ORIGIN_PREDECISION_WORLD_BIT_EXTERNAL_ONLY_V1"
     if decision_policy in REPLAY_GATE_POLICIES:
         manifest["experimental_policy"] = {
@@ -361,9 +379,12 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
     elif decision_policy in FEEDBACK_POLICIES:
         from i3.runtime.personal_feedback_native_observer import FeedbackSettlementChain
         temporal_chain=FeedbackSettlementChain(manifest_id,admission_receipt)
+    elif decision_policy in PERCEPTUAL_FEEDBACK_POLICIES:
+        from i3.runtime.personal_perceptual_feedback_native_observer import PerceptualFeedbackSettlementChain
+        temporal_chain=PerceptualFeedbackSettlementChain(manifest_id,admission_receipt,spec.spawn)
     world = World(spec)
     origin_truth_observer = None
-    if decision_policy in (TRUTH_MASKED_POLICY, ARRIVAL_TRUTH_MASKED_POLICY, TEMPORAL_TRUTH_POLICY, MARGINAL_TRUTH_POLICY, FEEDBACK_TRUTH_POLICY):
+    if decision_policy in (TRUTH_MASKED_POLICY, ARRIVAL_TRUTH_MASKED_POLICY, TEMPORAL_TRUTH_POLICY, MARGINAL_TRUTH_POLICY, FEEDBACK_TRUTH_POLICY, PERCEPTUAL_FEEDBACK_TRUTH_POLICY):
         from i3.runtime.personal_transition_truth_observer import DetachedTruthObserver
         origin_truth_observer = DetachedTruthObserver({
             "manifest_id": manifest_id,
@@ -443,6 +464,10 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
         from i3.modules.personal_feedback_dev_mind import PersonalFeedbackDevMind
         mind_type=PersonalFeedbackDevMind
         mind_kwargs["mode"]=FEEDBACK_POLICIES[decision_policy]
+    elif decision_policy in PERCEPTUAL_FEEDBACK_POLICIES:
+        from i3.modules.personal_perceptual_feedback_dev_mind import PersonalPerceptualFeedbackDevMind
+        mind_type=PersonalPerceptualFeedbackDevMind
+        mind_kwargs["mode"]=PERCEPTUAL_FEEDBACK_POLICIES[decision_policy]
     elif decision_policy in REPLAY_GATE_POLICIES:
         from i3.modules.p13_replay_gate_mind import P13ReplayGateMind
         mind_type = P13ReplayGateMind
@@ -965,10 +990,10 @@ def run_life(genome: dict, spec: WorldSpec, life_seed: int, horizon: int,
             out["evidence_head"], out["terminal"], steps)
     if temporal_chain is not None:
         out["experimental_policy"]=dict(manifest["experimental_policy"])
-        temporal_key="private_feedback_settlement" if decision_policy in FEEDBACK_POLICIES else ("private_marginal_settlement" if decision_policy in MARGINAL_POLICIES else "private_temporal_settlement")
+        temporal_key="private_perceptual_feedback_settlement" if decision_policy in PERCEPTUAL_FEEDBACK_POLICIES else ("private_feedback_settlement" if decision_policy in FEEDBACK_POLICIES else ("private_marginal_settlement" if decision_policy in MARGINAL_POLICIES else "private_temporal_settlement"))
         out[temporal_key]=temporal_chain.finish(out["evidence_head"],out["terminal"],steps)
     if origin_truth_observer is not None:
-        truth_key=("private_feedback_truth_witness" if decision_policy in FEEDBACK_POLICIES else ("private_marginal_truth_witness" if decision_policy in MARGINAL_POLICIES else "private_temporal_truth_witness")) if temporal_chain is not None else "private_origin_truth_witness"
+        truth_key=("private_perceptual_feedback_truth_witness" if decision_policy in PERCEPTUAL_FEEDBACK_POLICIES else ("private_feedback_truth_witness" if decision_policy in FEEDBACK_POLICIES else ("private_marginal_truth_witness" if decision_policy in MARGINAL_POLICIES else "private_temporal_truth_witness"))) if temporal_chain is not None else "private_origin_truth_witness"
         out[truth_key] = origin_truth_observer.finish(
             out["evidence_head"], out["terminal"], steps)
     if arrival_observer is not None:
