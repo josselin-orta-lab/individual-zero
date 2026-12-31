@@ -1,0 +1,25 @@
+remote: upstream connect error or disconnect/reset before headers. reset reason: remote refused stream reset
+fatal: unable to access 'https://github.com/josselin-orta-lab/individual-zero.git/': The requested URL returned error: 503
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "<study-checkout>/tools/i3_origin_arrival_dev/operator_runner.py", line 25, in <module>
+    if __name__=='__main__':print(json.dumps(run(*sys.argv[1:]),sort_keys=True))
+                                             ^^^^^^^^^^^^^^^^^^
+  File "<study-checkout>/tools/i3_origin_arrival_dev/operator_runner.py", line 24, in run
+    return execute(repo/STUDY/'PLAN.json',d/'BINDING.json',d/'EXCLUSION_DELTA.json',d/'CONSUMED_ONCE.json',marker,root)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<study-checkout>/tools/i3_origin_arrival_dev/transport.py", line 142, in execute
+    verify_remote_marker(plan,plan_raw,binding_raw,delta_raw,marker_raw,marker_commit,root,pins())
+  File "<study-checkout>/tools/i3_origin_arrival_dev/transport.py", line 112, in verify_remote_marker
+    current=current_refs(commit)
+            ^^^^^^^^^^^^^^^^^^^^
+  File "<study-checkout>/tools/i3_origin_arrival_dev/transport.py", line 31, in current_refs
+    raw=subprocess.check_output(['git','ls-remote','--refs','--heads','--tags',URL],timeout=45)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python-stdlib>/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python-stdlib>/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', 'ls-remote', '--refs', '--heads', '--tags', 'https://github.com/josselin-orta-lab/individual-zero.git']' returned non-zero exit status 128.
