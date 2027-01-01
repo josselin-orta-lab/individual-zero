@@ -1,0 +1,90 @@
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+From https://github.com/josselin-orta-lab/individual-zero
+ * [new branch]        i3-dev-birth-site-return-20261230-consumed-once -> refs/check/heads/i3-dev-birth-site-return-20261230-consumed-once
+ * [new branch]        i3-dev-birth-site-return-20261230-originals -> refs/check/heads/i3-dev-birth-site-return-20261230-originals
+ * [new branch]        i3-dev-decision-boundary-20261230-consumed-once -> refs/check/heads/i3-dev-decision-boundary-20261230-consumed-once
+ * [new branch]        i3-dev-decision-boundary-20261230-originals -> refs/check/heads/i3-dev-decision-boundary-20261230-originals
+ * [new branch]        i3-dev-funded-prefix-20261230-consumed-once -> refs/check/heads/i3-dev-funded-prefix-20261230-consumed-once
+ * [new branch]        i3-dev-funded-prefix-20261230-originals -> refs/check/heads/i3-dev-funded-prefix-20261230-originals
+ * [new branch]        i3-dev-funding-boundary-20261230-consumed-once -> refs/check/heads/i3-dev-funding-boundary-20261230-consumed-once
+ * [new branch]        i3-dev-funding-boundary-20261230-originals -> refs/check/heads/i3-dev-funding-boundary-20261230-originals
+ * [new branch]        i3-dev-history-mixed-support-20261230-consumed-once -> refs/check/heads/i3-dev-history-mixed-support-20261230-consumed-once
+ * [new branch]        i3-dev-history-mixed-support-20261230-originals -> refs/check/heads/i3-dev-history-mixed-support-20261230-originals
+ * [new branch]        i3-dev-history-nonperiodic-support-20261230-consumed-once -> refs/check/heads/i3-dev-history-nonperiodic-support-20261230-consumed-once
+ * [new branch]        i3-dev-history-nonperiodic-support-20261230-originals -> refs/check/heads/i3-dev-history-nonperiodic-support-20261230-originals
+ * [new branch]        i3-dev-history-periodic-pair-20261230-consumed-once -> refs/check/heads/i3-dev-history-periodic-pair-20261230-consumed-once
+ * [new branch]        i3-dev-history-periodic-pair-20261230-originals -> refs/check/heads/i3-dev-history-periodic-pair-20261230-originals
+ * [new branch]        i3-dev-history-profile-pair-20261230-consumed-once -> refs/check/heads/i3-dev-history-profile-pair-20261230-consumed-once
+ * [new branch]        i3-dev-history-profile-pair-20261230-originals -> refs/check/heads/i3-dev-history-profile-pair-20261230-originals
+ * [new branch]        i3-dev-history-return-support-20261230-consumed-once -> refs/check/heads/i3-dev-history-return-support-20261230-consumed-once
+ * [new branch]        i3-dev-history-return-support-20261230-originals -> refs/check/heads/i3-dev-history-return-support-20261230-originals
+ * [new branch]        i3-dev-history-score-20261230-consumed-once -> refs/check/heads/i3-dev-history-score-20261230-consumed-once
+ * [new branch]        i3-dev-history-score-20261230-originals -> refs/check/heads/i3-dev-history-score-20261230-originals
+ * [new branch]        i3-dev-hydration-load-appraisal-20261231-consumed-once -> refs/check/heads/i3-dev-hydration-load-appraisal-20261231-consumed-once
+ * [new branch]        i3-dev-hydration-load-appraisal-20261231-stopped -> refs/check/heads/i3-dev-hydration-load-appraisal-20261231-stopped
+ * [new branch]        i3-dev-hydration-load-appraisal-v2-20261231-consumed-once -> refs/check/heads/i3-dev-hydration-load-appraisal-v2-20261231-consumed-once
+ * [new branch]        i3-dev-hydration-load-appraisal-v2-20261231-originals -> refs/check/heads/i3-dev-hydration-load-appraisal-v2-20261231-originals
+ * [new branch]        i3-dev-learning-transition-20261230-consumed-once -> refs/check/heads/i3-dev-learning-transition-20261230-consumed-once
+ * [new branch]        i3-dev-learning-transition-20261230-originals -> refs/check/heads/i3-dev-learning-transition-20261230-originals
+ * [new branch]        i3-dev-origin-arrival-parity-20261231-consumed-once -> refs/check/heads/i3-dev-origin-arrival-parity-20261231-consumed-once
+ * [new branch]        i3-dev-origin-arrival-parity-20261231-stopped -> refs/check/heads/i3-dev-origin-arrival-parity-20261231-stopped
+ * [new branch]        i3-dev-origin-arrival-parity-20261231-v2-consumed-once -> refs/check/heads/i3-dev-origin-arrival-parity-20261231-v2-consumed-once
+ * [new branch]        i3-dev-origin-arrival-parity-20261231-v2-originals -> refs/check/heads/i3-dev-origin-arrival-parity-20261231-v2-originals
+ * [new branch]        i3-dev-personal-feedback-switch-20261231-consumed-once -> refs/check/heads/i3-dev-personal-feedback-switch-20261231-consumed-once
+ * [new branch]        i3-dev-personal-feedback-switch-20261231-originals -> refs/check/heads/i3-dev-personal-feedback-switch-20261231-originals
+ * [new branch]        i3-dev-personal-marginal-early-lag-agreement-20261231-consumed-once -> refs/check/heads/i3-dev-personal-marginal-early-lag-agreement-20261231-consumed-once
+ * [new branch]        i3-dev-personal-marginal-early-lag-agreement-20261231-originals -> refs/check/heads/i3-dev-personal-marginal-early-lag-agreement-20261231-originals
+ * [new branch]        i3-dev-personal-marginal-early-regime-switch-20261231-consumed-once -> refs/check/heads/i3-dev-personal-marginal-early-regime-switch-20261231-consumed-once
+ * [new branch]        i3-dev-personal-marginal-early-regime-switch-20261231-originals -> refs/check/heads/i3-dev-personal-marginal-early-regime-switch-20261231-originals
+ * [new branch]        i3-dev-personal-marginal-fresh-switch-agreement-20261231-consumed-once -> refs/check/heads/i3-dev-personal-marginal-fresh-switch-agreement-20261231-consumed-once
+ * [new branch]        i3-dev-personal-marginal-fresh-switch-agreement-20261231-originals -> refs/check/heads/i3-dev-personal-marginal-fresh-switch-agreement-20261231-originals
+ * [new branch]        i3-dev-personal-marginal-lag-agreement-20261231-consumed-once -> refs/check/heads/i3-dev-personal-marginal-lag-agreement-20261231-consumed-once
+ * [new branch]        i3-dev-personal-marginal-lag-agreement-20261231-originals -> refs/check/heads/i3-dev-personal-marginal-lag-agreement-20261231-originals
+ * [new branch]        i3-dev-personal-marginal-lag-three-20261231-consumed-once -> refs/check/heads/i3-dev-personal-marginal-lag-three-20261231-consumed-once
+ * [new branch]        i3-dev-personal-marginal-lag-three-20261231-originals -> refs/check/heads/i3-dev-personal-marginal-lag-three-20261231-originals
+ * [new branch]        i3-dev-personal-marginal-masked-20261231-consumed-once -> refs/check/heads/i3-dev-personal-marginal-masked-20261231-consumed-once
+ * [new branch]        i3-dev-personal-marginal-masked-20261231-originals -> refs/check/heads/i3-dev-personal-marginal-masked-20261231-originals
+ * [new branch]        i3-dev-personal-marginal-prevalence-20261231-consumed-once -> refs/check/heads/i3-dev-personal-marginal-prevalence-20261231-consumed-once
+ * [new branch]        i3-dev-personal-marginal-prevalence-20261231-originals -> refs/check/heads/i3-dev-personal-marginal-prevalence-20261231-originals
+ * [new branch]        i3-dev-personal-marginal-recent-four-20261231-consumed-once -> refs/check/heads/i3-dev-personal-marginal-recent-four-20261231-consumed-once
+ * [new branch]        i3-dev-personal-marginal-recent-four-20261231-originals -> refs/check/heads/i3-dev-personal-marginal-recent-four-20261231-originals
+ * [new branch]        i3-dev-personal-marginal-regime-switch-20261231-consumed-once -> refs/check/heads/i3-dev-personal-marginal-regime-switch-20261231-consumed-once
+ * [new branch]        i3-dev-personal-marginal-regime-switch-20261231-originals -> refs/check/heads/i3-dev-personal-marginal-regime-switch-20261231-originals
+ * [new branch]        i3-dev-personal-marginal-switch-only-agreement-20261231-consumed-once -> refs/check/heads/i3-dev-personal-marginal-switch-only-agreement-20261231-consumed-once
+ * [new branch]        i3-dev-personal-marginal-switch-only-agreement-20261231-stopped -> refs/check/heads/i3-dev-personal-marginal-switch-only-agreement-20261231-stopped
+ * [new branch]        i3-dev-personal-origin-truth-audit-20261231-consumed-once -> refs/check/heads/i3-dev-personal-origin-truth-audit-20261231-consumed-once
+ * [new branch]        i3-dev-personal-origin-truth-audit-20261231-originals -> refs/check/heads/i3-dev-personal-origin-truth-audit-20261231-originals
+ * [new branch]        i3-dev-personal-perceptual-feedback-switch-20270101-consumed-once -> refs/check/heads/i3-dev-personal-perceptual-feedback-switch-20270101-consumed-once
+ * [new branch]        i3-dev-personal-perceptual-feedback-switch-20270101-originals -> refs/check/heads/i3-dev-personal-perceptual-feedback-switch-20270101-originals
+ * [new branch]        i3-dev-personal-perceptual-gap-two-retained-paid-20270101-consumed-once -> refs/check/heads/i3-dev-personal-perceptual-gap-two-retained-paid-20270101-consumed-once
+ * [new branch]        i3-dev-personal-perceptual-gap-two-retained-paid-20270101-originals -> refs/check/heads/i3-dev-personal-perceptual-gap-two-retained-paid-20270101-originals
+ * [new branch]        i3-dev-personal-perceptual-gap-two-signal-switch-20270101-consumed-once -> refs/check/heads/i3-dev-personal-perceptual-gap-two-signal-switch-20270101-consumed-once
+ * [new branch]        i3-dev-personal-perceptual-gap-two-signal-switch-20270101-originals -> refs/check/heads/i3-dev-personal-perceptual-gap-two-signal-switch-20270101-originals
+ * [new branch]        i3-dev-personal-perceptual-gap-two-stationary-signal-20270101-consumed-once -> refs/check/heads/i3-dev-personal-perceptual-gap-two-stationary-signal-20270101-consumed-once
+ * [new branch]        i3-dev-personal-perceptual-gap-two-stationary-signal-20270101-originals -> refs/check/heads/i3-dev-personal-perceptual-gap-two-stationary-signal-20270101-originals
+ * [new branch]        i3-dev-personal-perceptual-gap-two-stationary-stronger-signal-20270101-consumed-once -> refs/check/heads/i3-dev-personal-perceptual-gap-two-stationary-stronger-signal-20270101-consumed-once
+ * [new branch]        i3-dev-personal-perceptual-gap-two-stationary-stronger-signal-20270101-originals -> refs/check/heads/i3-dev-personal-perceptual-gap-two-stationary-stronger-signal-20270101-originals
+ * [new branch]        i3-dev-personal-perceptual-local-paid-skill-20270101-consumed-once -> refs/check/heads/i3-dev-personal-perceptual-local-paid-skill-20270101-consumed-once
+ * [new branch]        i3-dev-personal-temporal-masked-20261231-consumed-once -> refs/check/heads/i3-dev-personal-temporal-masked-20261231-consumed-once
+ * [new branch]        i3-dev-personal-temporal-masked-20261231-originals -> refs/check/heads/i3-dev-personal-temporal-masked-20261231-originals
+ * [new branch]        i3-dev-personal-transition-alternative-availability-20261231-consumed-once -> refs/check/heads/i3-dev-personal-transition-alternative-availability-20261231-consumed-once
+ * [new branch]        i3-dev-personal-transition-alternative-availability-20261231-originals -> refs/check/heads/i3-dev-personal-transition-alternative-availability-20261231-originals
+ * [new branch]        i3-dev-personal-transition-visible-masked-20261231-consumed-once -> refs/check/heads/i3-dev-personal-transition-visible-masked-20261231-consumed-once
+ * [new branch]        i3-dev-personal-transition-visible-masked-20261231-originals -> refs/check/heads/i3-dev-personal-transition-visible-masked-20261231-originals
+ * [new branch]        i3-dev-phase-settlement-20261230-consumed-once -> refs/check/heads/i3-dev-phase-settlement-20261230-consumed-once
+ * [new branch]        i3-dev-phase-settlement-20261230-originals -> refs/check/heads/i3-dev-phase-settlement-20261230-originals
+ * [new branch]        i3-dev-stock-predictability-v2-20261231-consumed-once -> refs/check/heads/i3-dev-stock-predictability-v2-20261231-consumed-once
+ * [new branch]        i3-dev-stock-predictability-v2-20261231-originals -> refs/check/heads/i3-dev-stock-predictability-v2-20261231-originals
+ * [new branch]        main       -> refs/check/heads/main
