@@ -35,6 +35,12 @@ Read [short current status](STATUS.md), [I3 agent rules](../AGENTS.md), [active 
 
 [Canonical software results](studies/stage2-replay-gate-software/RESULTS.md), [original supplied results with denominator limitation](studies/stage2-replay-gate-software/SUPPLIED_RESULTS.md), and [dated complete handbook](README_HISTORY_2026-11-16.md). Follow the original protocol and receipts rather than inferring outcomes from a software test.
 
+## Internal DEV evidence (2027-01-01)
+
+[Custody ledger](../../../docs/research/studies/i3-internal-thirty-four-cohort-five-stops-ledger-20270101/README.md): 34 completed corpora, 2,688 lives, 1,264 pairs and five consumed zero-life stops. [Four separate gap-two filters](../../../docs/research/studies/i3-dev-gap-two-frozen-filter-index-20270101/README.md) remain negative; no pooling or adaptive gain inferred.
+
+For #35: [recorded work and debt](../../../docs/research/studies/i3-dev-retained-paid-frozen-work-reconciliation-20270101/README.md) and [planned-tick geometry](../../../docs/research/studies/i3-dev-retained-paid-frozen-geometry-reconciliation-20270101/README.md), not counterfactual cost or actual arrival. [Equal-work](../../../docs/research/studies/i3-dev-local-skilled-paid-pair-boundary-20270101/README.md) and [interruption](../../../docs/research/studies/i3-dev-local-skill-interrupted-paid-boundary-20270101/README.md) are synthetic fixtures, not native evidence. Stage2 HOLD; M11 deferred; I1 active.
+
 ## Historical material
 
 The former complete [I3 handbook](README_HISTORY_2026-11-16.md), [chronological STATUS](STATUS_HISTORY_2026-11-16.md), and [original agent instructions](../AGENTS_HISTORY_2026-11-16.md) remain source-identical archives. Stage1 source/tests retain their original [historical catalogue](../archive/stage1/DOCUMENTS.md). [Translation custody](TRANSLATION_CUSTODY.md) and source-specific study paths are unchanged.
