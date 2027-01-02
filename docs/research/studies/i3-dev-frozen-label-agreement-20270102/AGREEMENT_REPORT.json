@@ -1,0 +1,693 @@
+{
+  "activation": "NOT_AUTHORIZED",
+  "all": {
+    "all_registered": {
+      "agree": 545,
+      "both": 547,
+      "disagree": 2,
+      "external": 729,
+      "external_only": 182,
+      "neither": 1,
+      "personal": 547,
+      "personal_only": 0,
+      "rows": 730,
+      "scheduled_actual_both": 729,
+      "scheduled_actual_disagree": 0
+    },
+    "earliest": {
+      "agree": 538,
+      "both": 540,
+      "disagree": 2,
+      "external": 714,
+      "external_only": 174,
+      "neither": 1,
+      "personal": 540,
+      "personal_only": 0,
+      "rows": 715,
+      "scheduled_actual_both": 714,
+      "scheduled_actual_disagree": 0
+    },
+    "window": {
+      "agree": 222,
+      "both": 223,
+      "disagree": 1,
+      "external": 370,
+      "external_only": 147,
+      "neither": 0,
+      "personal": 223,
+      "personal_only": 0,
+      "rows": 370,
+      "scheduled_actual_both": 370,
+      "scheduled_actual_disagree": 0
+    },
+    "window4": {
+      "agree": 111,
+      "both": 111,
+      "disagree": 0,
+      "external": 230,
+      "external_only": 119,
+      "neither": 0,
+      "personal": 111,
+      "personal_only": 0,
+      "rows": 230,
+      "scheduled_actual_both": 230,
+      "scheduled_actual_disagree": 0
+    }
+  },
+  "assigned_pairs": 160,
+  "cells": [
+    {
+      "block": "primary",
+      "counts": {
+        "all_registered": {
+          "agree": 43,
+          "both": 43,
+          "disagree": 0,
+          "external": 60,
+          "external_only": 17,
+          "neither": 0,
+          "personal": 43,
+          "personal_only": 0,
+          "rows": 60,
+          "scheduled_actual_both": 60,
+          "scheduled_actual_disagree": 0
+        },
+        "earliest": {
+          "agree": 43,
+          "both": 43,
+          "disagree": 0,
+          "external": 60,
+          "external_only": 17,
+          "neither": 0,
+          "personal": 43,
+          "personal_only": 0,
+          "rows": 60,
+          "scheduled_actual_both": 60,
+          "scheduled_actual_disagree": 0
+        },
+        "window": {
+          "agree": 16,
+          "both": 16,
+          "disagree": 0,
+          "external": 32,
+          "external_only": 16,
+          "neither": 0,
+          "personal": 16,
+          "personal_only": 0,
+          "rows": 32,
+          "scheduled_actual_both": 32,
+          "scheduled_actual_disagree": 0
+        },
+        "window4": {
+          "agree": 7,
+          "both": 7,
+          "disagree": 0,
+          "external": 19,
+          "external_only": 12,
+          "neither": 0,
+          "personal": 7,
+          "personal_only": 0,
+          "rows": 19,
+          "scheduled_actual_both": 19,
+          "scheduled_actual_disagree": 0
+        }
+      },
+      "profile": "stable-low"
+    },
+    {
+      "block": "primary",
+      "counts": {
+        "all_registered": {
+          "agree": 40,
+          "both": 40,
+          "disagree": 0,
+          "external": 50,
+          "external_only": 10,
+          "neither": 0,
+          "personal": 40,
+          "personal_only": 0,
+          "rows": 50,
+          "scheduled_actual_both": 50,
+          "scheduled_actual_disagree": 0
+        },
+        "earliest": {
+          "agree": 39,
+          "both": 39,
+          "disagree": 0,
+          "external": 49,
+          "external_only": 10,
+          "neither": 0,
+          "personal": 39,
+          "personal_only": 0,
+          "rows": 49,
+          "scheduled_actual_both": 49,
+          "scheduled_actual_disagree": 0
+        },
+        "window": {
+          "agree": 12,
+          "both": 12,
+          "disagree": 0,
+          "external": 22,
+          "external_only": 10,
+          "neither": 0,
+          "personal": 12,
+          "personal_only": 0,
+          "rows": 22,
+          "scheduled_actual_both": 22,
+          "scheduled_actual_disagree": 0
+        },
+        "window4": {
+          "agree": 6,
+          "both": 6,
+          "disagree": 0,
+          "external": 16,
+          "external_only": 10,
+          "neither": 0,
+          "personal": 6,
+          "personal_only": 0,
+          "rows": 16,
+          "scheduled_actual_both": 16,
+          "scheduled_actual_disagree": 0
+        }
+      },
+      "profile": "balanced-lag2-neutral"
+    },
+    {
+      "block": "primary",
+      "counts": {
+        "all_registered": {
+          "agree": 65,
+          "both": 65,
+          "disagree": 0,
+          "external": 78,
+          "external_only": 13,
+          "neither": 0,
+          "personal": 65,
+          "personal_only": 0,
+          "rows": 78,
+          "scheduled_actual_both": 78,
+          "scheduled_actual_disagree": 0
+        },
+        "earliest": {
+          "agree": 65,
+          "both": 65,
+          "disagree": 0,
+          "external": 78,
+          "external_only": 13,
+          "neither": 0,
+          "personal": 65,
+          "personal_only": 0,
+          "rows": 78,
+          "scheduled_actual_both": 78,
+          "scheduled_actual_disagree": 0
+        },
+        "window": {
+          "agree": 27,
+          "both": 27,
+          "disagree": 0,
+          "external": 40,
+          "external_only": 13,
+          "neither": 0,
+          "personal": 27,
+          "personal_only": 0,
+          "rows": 40,
+          "scheduled_actual_both": 40,
+          "scheduled_actual_disagree": 0
+        },
+        "window4": {
+          "agree": 19,
+          "both": 19,
+          "disagree": 0,
+          "external": 31,
+          "external_only": 12,
+          "neither": 0,
+          "personal": 19,
+          "personal_only": 0,
+          "rows": 31,
+          "scheduled_actual_both": 31,
+          "scheduled_actual_disagree": 0
+        }
+      },
+      "profile": "stable-high"
+    },
+    {
+      "block": "primary",
+      "counts": {
+        "all_registered": {
+          "agree": 59,
+          "both": 59,
+          "disagree": 0,
+          "external": 76,
+          "external_only": 17,
+          "neither": 0,
+          "personal": 59,
+          "personal_only": 0,
+          "rows": 76,
+          "scheduled_actual_both": 76,
+          "scheduled_actual_disagree": 0
+        },
+        "earliest": {
+          "agree": 59,
+          "both": 59,
+          "disagree": 0,
+          "external": 76,
+          "external_only": 17,
+          "neither": 0,
+          "personal": 59,
+          "personal_only": 0,
+          "rows": 76,
+          "scheduled_actual_both": 76,
+          "scheduled_actual_disagree": 0
+        },
+        "window": {
+          "agree": 22,
+          "both": 22,
+          "disagree": 0,
+          "external": 38,
+          "external_only": 16,
+          "neither": 0,
+          "personal": 22,
+          "personal_only": 0,
+          "rows": 38,
+          "scheduled_actual_both": 38,
+          "scheduled_actual_disagree": 0
+        },
+        "window4": {
+          "agree": 14,
+          "both": 14,
+          "disagree": 0,
+          "external": 30,
+          "external_only": 16,
+          "neither": 0,
+          "personal": 14,
+          "personal_only": 0,
+          "rows": 30,
+          "scheduled_actual_both": 30,
+          "scheduled_actual_disagree": 0
+        }
+      },
+      "profile": "switch-low-high"
+    },
+    {
+      "block": "primary",
+      "counts": {
+        "all_registered": {
+          "agree": 47,
+          "both": 47,
+          "disagree": 0,
+          "external": 59,
+          "external_only": 12,
+          "neither": 0,
+          "personal": 47,
+          "personal_only": 0,
+          "rows": 59,
+          "scheduled_actual_both": 59,
+          "scheduled_actual_disagree": 0
+        },
+        "earliest": {
+          "agree": 47,
+          "both": 47,
+          "disagree": 0,
+          "external": 59,
+          "external_only": 12,
+          "neither": 0,
+          "personal": 47,
+          "personal_only": 0,
+          "rows": 59,
+          "scheduled_actual_both": 59,
+          "scheduled_actual_disagree": 0
+        },
+        "window": {
+          "agree": 16,
+          "both": 16,
+          "disagree": 0,
+          "external": 28,
+          "external_only": 12,
+          "neither": 0,
+          "personal": 16,
+          "personal_only": 0,
+          "rows": 28,
+          "scheduled_actual_both": 28,
+          "scheduled_actual_disagree": 0
+        },
+        "window4": {
+          "agree": 7,
+          "both": 7,
+          "disagree": 0,
+          "external": 19,
+          "external_only": 12,
+          "neither": 0,
+          "personal": 7,
+          "personal_only": 0,
+          "rows": 19,
+          "scheduled_actual_both": 19,
+          "scheduled_actual_disagree": 0
+        }
+      },
+      "profile": "switch-high-low"
+    },
+    {
+      "block": "technical-repeat",
+      "counts": {
+        "all_registered": {
+          "agree": 47,
+          "both": 47,
+          "disagree": 0,
+          "external": 59,
+          "external_only": 12,
+          "neither": 0,
+          "personal": 47,
+          "personal_only": 0,
+          "rows": 59,
+          "scheduled_actual_both": 59,
+          "scheduled_actual_disagree": 0
+        },
+        "earliest": {
+          "agree": 47,
+          "both": 47,
+          "disagree": 0,
+          "external": 59,
+          "external_only": 12,
+          "neither": 0,
+          "personal": 47,
+          "personal_only": 0,
+          "rows": 59,
+          "scheduled_actual_both": 59,
+          "scheduled_actual_disagree": 0
+        },
+        "window": {
+          "agree": 22,
+          "both": 22,
+          "disagree": 0,
+          "external": 34,
+          "external_only": 12,
+          "neither": 0,
+          "personal": 22,
+          "personal_only": 0,
+          "rows": 34,
+          "scheduled_actual_both": 34,
+          "scheduled_actual_disagree": 0
+        },
+        "window4": {
+          "agree": 9,
+          "both": 9,
+          "disagree": 0,
+          "external": 17,
+          "external_only": 8,
+          "neither": 0,
+          "personal": 9,
+          "personal_only": 0,
+          "rows": 17,
+          "scheduled_actual_both": 17,
+          "scheduled_actual_disagree": 0
+        }
+      },
+      "profile": "stable-low"
+    },
+    {
+      "block": "technical-repeat",
+      "counts": {
+        "all_registered": {
+          "agree": 60,
+          "both": 60,
+          "disagree": 0,
+          "external": 82,
+          "external_only": 22,
+          "neither": 0,
+          "personal": 60,
+          "personal_only": 0,
+          "rows": 82,
+          "scheduled_actual_both": 82,
+          "scheduled_actual_disagree": 0
+        },
+        "earliest": {
+          "agree": 59,
+          "both": 59,
+          "disagree": 0,
+          "external": 81,
+          "external_only": 22,
+          "neither": 0,
+          "personal": 59,
+          "personal_only": 0,
+          "rows": 81,
+          "scheduled_actual_both": 81,
+          "scheduled_actual_disagree": 0
+        },
+        "window": {
+          "agree": 26,
+          "both": 26,
+          "disagree": 0,
+          "external": 44,
+          "external_only": 18,
+          "neither": 0,
+          "personal": 26,
+          "personal_only": 0,
+          "rows": 44,
+          "scheduled_actual_both": 44,
+          "scheduled_actual_disagree": 0
+        },
+        "window4": {
+          "agree": 12,
+          "both": 12,
+          "disagree": 0,
+          "external": 26,
+          "external_only": 14,
+          "neither": 0,
+          "personal": 12,
+          "personal_only": 0,
+          "rows": 26,
+          "scheduled_actual_both": 26,
+          "scheduled_actual_disagree": 0
+        }
+      },
+      "profile": "balanced-lag2-neutral"
+    },
+    {
+      "block": "technical-repeat",
+      "counts": {
+        "all_registered": {
+          "agree": 59,
+          "both": 60,
+          "disagree": 1,
+          "external": 99,
+          "external_only": 39,
+          "neither": 0,
+          "personal": 60,
+          "personal_only": 0,
+          "rows": 99,
+          "scheduled_actual_both": 99,
+          "scheduled_actual_disagree": 0
+        },
+        "earliest": {
+          "agree": 56,
+          "both": 57,
+          "disagree": 1,
+          "external": 88,
+          "external_only": 31,
+          "neither": 0,
+          "personal": 57,
+          "personal_only": 0,
+          "rows": 88,
+          "scheduled_actual_both": 88,
+          "scheduled_actual_disagree": 0
+        },
+        "window": {
+          "agree": 24,
+          "both": 25,
+          "disagree": 1,
+          "external": 41,
+          "external_only": 16,
+          "neither": 0,
+          "personal": 25,
+          "personal_only": 0,
+          "rows": 41,
+          "scheduled_actual_both": 41,
+          "scheduled_actual_disagree": 0
+        },
+        "window4": {
+          "agree": 9,
+          "both": 9,
+          "disagree": 0,
+          "external": 19,
+          "external_only": 10,
+          "neither": 0,
+          "personal": 9,
+          "personal_only": 0,
+          "rows": 19,
+          "scheduled_actual_both": 19,
+          "scheduled_actual_disagree": 0
+        }
+      },
+      "profile": "stable-high"
+    },
+    {
+      "block": "technical-repeat",
+      "counts": {
+        "all_registered": {
+          "agree": 71,
+          "both": 71,
+          "disagree": 0,
+          "external": 89,
+          "external_only": 18,
+          "neither": 0,
+          "personal": 71,
+          "personal_only": 0,
+          "rows": 89,
+          "scheduled_actual_both": 89,
+          "scheduled_actual_disagree": 0
+        },
+        "earliest": {
+          "agree": 71,
+          "both": 71,
+          "disagree": 0,
+          "external": 89,
+          "external_only": 18,
+          "neither": 0,
+          "personal": 71,
+          "personal_only": 0,
+          "rows": 89,
+          "scheduled_actual_both": 89,
+          "scheduled_actual_disagree": 0
+        },
+        "window": {
+          "agree": 34,
+          "both": 34,
+          "disagree": 0,
+          "external": 52,
+          "external_only": 18,
+          "neither": 0,
+          "personal": 34,
+          "personal_only": 0,
+          "rows": 52,
+          "scheduled_actual_both": 52,
+          "scheduled_actual_disagree": 0
+        },
+        "window4": {
+          "agree": 17,
+          "both": 17,
+          "disagree": 0,
+          "external": 33,
+          "external_only": 16,
+          "neither": 0,
+          "personal": 17,
+          "personal_only": 0,
+          "rows": 33,
+          "scheduled_actual_both": 33,
+          "scheduled_actual_disagree": 0
+        }
+      },
+      "profile": "switch-low-high"
+    },
+    {
+      "block": "technical-repeat",
+      "counts": {
+        "all_registered": {
+          "agree": 54,
+          "both": 55,
+          "disagree": 1,
+          "external": 77,
+          "external_only": 22,
+          "neither": 1,
+          "personal": 55,
+          "personal_only": 0,
+          "rows": 78,
+          "scheduled_actual_both": 77,
+          "scheduled_actual_disagree": 0
+        },
+        "earliest": {
+          "agree": 52,
+          "both": 53,
+          "disagree": 1,
+          "external": 75,
+          "external_only": 22,
+          "neither": 1,
+          "personal": 53,
+          "personal_only": 0,
+          "rows": 76,
+          "scheduled_actual_both": 75,
+          "scheduled_actual_disagree": 0
+        },
+        "window": {
+          "agree": 23,
+          "both": 23,
+          "disagree": 0,
+          "external": 39,
+          "external_only": 16,
+          "neither": 0,
+          "personal": 23,
+          "personal_only": 0,
+          "rows": 39,
+          "scheduled_actual_both": 39,
+          "scheduled_actual_disagree": 0
+        },
+        "window4": {
+          "agree": 11,
+          "both": 11,
+          "disagree": 0,
+          "external": 20,
+          "external_only": 9,
+          "neither": 0,
+          "personal": 11,
+          "personal_only": 0,
+          "rows": 20,
+          "scheduled_actual_both": 20,
+          "scheduled_actual_disagree": 0
+        }
+      },
+      "profile": "switch-high-low"
+    }
+  ],
+  "disagreements": [
+    {
+      "actual": true,
+      "block": "technical-repeat",
+      "earliest": true,
+      "external_actual_truth_head": "feff7cba1e58843a9a1739ec8d9856bc57c2d6a7c8f7ac7d93528ac21587a66a",
+      "external_private_settlement_head": "2a3a8ded2610cf374c2cc90757facf610dcc0373d00d49ae03e51cd22b84c2ff",
+      "issue_tick": 3,
+      "pair": "technical-repeat/compact3x2/intermittent-alternative/switch-high-low/r1",
+      "personal": false,
+      "personal_debt": [
+        3,
+        4,
+        1,
+        2
+      ],
+      "profile": "switch-high-low",
+      "scheduled": true,
+      "source_tick": 2,
+      "target_tick": 4,
+      "window": false,
+      "window4": false
+    },
+    {
+      "actual": true,
+      "block": "technical-repeat",
+      "earliest": true,
+      "external_actual_truth_head": "a4d517fe8f08e395c39d903598aba3c53e73e0d22889f4cf811e8ea290edf648",
+      "external_private_settlement_head": "da10a9cdad70a49a3bbf22c010a642ebd9798b38efe84bb3c879e6a8d802e753",
+      "issue_tick": 21,
+      "pair": "technical-repeat/compact4x2/persistent-alternative/stable-high/r1",
+      "personal": false,
+      "personal_debt": [
+        21,
+        22,
+        1,
+        2
+      ],
+      "profile": "stable-high",
+      "scheduled": true,
+      "source_tick": 20,
+      "target_tick": 22,
+      "window": true,
+      "window4": false
+    }
+  ],
+  "external_independence": "NOT_ESTABLISHED",
+  "label_substitution": false,
+  "scientific_verdict": "NOT_ISSUED",
+  "scope": "POSTHOC_FROZEN_DEV_35_LABEL_AGREEMENT_NOT_SCORE_NOT_SUBSTITUTION",
+  "source_commit": "f98da5079c152eb513697ea767249f4d942f192c",
+  "source_path": "docs/research/studies/i3-native-personal-perceptual-gap-two-retained-paid-dev-20270101/originals/COLD_REPORT.json",
+  "source_sha256": "074ded33f7a7320c6189475bd05a550edf7413803521237ea33745878c10545c"
+}
