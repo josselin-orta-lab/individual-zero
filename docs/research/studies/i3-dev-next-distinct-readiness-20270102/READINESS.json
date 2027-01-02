@@ -1,0 +1,89 @@
+{
+  "scope": "DESIGN_READINESS_REVIEW_NOT_PREREGISTRATION_OR_AUTHORIZATION",
+  "disposition": "HOLD_BEFORE_NEW_NATIVE_RESERVATION",
+  "scientific_verdict": "NOT_ISSUED",
+  "activation": "NOT_AUTHORIZED",
+  "evidence_blobs": {
+    "docs/research/studies/i3-dev-frozen-four-settlement-support-20270102/SUPPORT_READBACK.json": "84ecf6ac4e857ab7fffa30eb05eaa4161ed955ea",
+    "docs/research/studies/i3-dev-frozen-label-agreement-20270102/AGREEMENT_REPORT.json": "a2c89d1bffa7cf5f988e2f12acc22a6976191b56",
+    "docs/research/studies/i3-dev-frozen-label-provenance-20270102/PROVENANCE_REPORT.json": "55a31ef4753dde38baf86dd2595a549acb572d0b",
+    "docs/research/studies/i3-dev-structural-history-readback-20270102/HISTORY_REPORT.json": "a2ff1d82908bd0fa8b238629ad663099d8d98db6",
+    "docs/research/studies/i3-return-v2-dev-ledger-coordinate-crosscheck-20270102/PLAN_ROSTER.json": "5cb530e421838d2049b6e6c870269ad826ffe740",
+    "docs/research/studies/i3-internal-thirty-four-cohort-five-stops-ledger-20270101/COHORT_LEDGER.json": "adf8ddf7a6148899bb58b8ffa3ce58baf9f5fea5",
+    "docs/research/studies/i3-internal-thirty-four-cohort-five-stops-ledger-20270101/STOP_REGISTRY.json": "0f8d8aa5e10e891fb2f1c4d45b65348d334bd9f9",
+    "docs/research/studies/i3-native-personal-perceptual-local-paid-skill-distinct-post-stop-dev-20270101/READOUT_METHOD.md": "6dbb00b25ff5e361f65f8c609656230e6406340c",
+    "docs/research/studies/i3-dev-structural-capacity-preview-20270102/STRUCTURAL_PREVIEW.json": "51719a01a36fa5d66829b87ba3edbe46a6ebc727"
+  },
+  "historical": {
+    "completed_cohorts": 34,
+    "stopped_reservations": 5,
+    "known_coordinates": 10384,
+    "known_48_capture_origin_schedules": 1991,
+    "structural_preview_sequences": 320,
+    "preview_candidate_digest": "3fa08635cdd255734ee460590c91efef39d92a3f6bdc5419685e47530cc850bc",
+    "four_prior_external_labels": 230,
+    "four_prior_personal_labels": 111,
+    "external_only": 119
+  },
+  "last_stopped": {
+    "commit": "19ef0faf42faf486828139ef47cac2f9cc285fbf",
+    "claim_commit": "d08682c8555a6f57bf6bb6a655194d9b7b707139",
+    "consumed_coordinates": 1600,
+    "native_lives": 0,
+    "motor_ticks": 0,
+    "preclaim_fetched_refs": 78,
+    "postclaim_fetched_refs": 0,
+    "runner_exit_receipt": false,
+    "underlying_exact_failed_call": "NOT_ESTABLISHED",
+    "retry": false,
+    "future_network_availability_established": false
+  },
+  "readiness": [
+    {
+      "prerequisite": "declared_structure",
+      "state": "STRUCTURAL_PREVIEW_ONLY"
+    },
+    {
+      "prerequisite": "history",
+      "state": "HISTORICAL_BASELINE_ONLY"
+    },
+    {
+      "prerequisite": "personal_external_labels",
+      "state": "HISTORICAL_ONLY"
+    },
+    {
+      "prerequisite": "detached_software",
+      "state": "SUPPLIED_FIXTURE_ONLY"
+    },
+    {
+      "prerequisite": "permitted_runner",
+      "state": "BLOCKED_UNRESOLVED"
+    },
+    {
+      "prerequisite": "new_native_plan",
+      "state": "NOT_PREPARED"
+    },
+    {
+      "prerequisite": "current_exclusion_delta",
+      "state": "NOT_PREPARED"
+    },
+    {
+      "prerequisite": "exact_source_publication_ci",
+      "state": "NOT_VALIDATED"
+    },
+    {
+      "prerequisite": "preclaim_and_reservation",
+      "state": "NOT_RUN"
+    },
+    {
+      "prerequisite": "postclaim_transport",
+      "state": "NOT_RUN"
+    },
+    {
+      "prerequisite": "native_results_and_audit",
+      "state": "NOT_RUN"
+    }
+  ],
+  "new_reservation_authorized_by_review": false,
+  "global_freshness_established": false
+}
