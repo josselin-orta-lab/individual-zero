@@ -1,0 +1,1276 @@
+{
+  "activation": "NOT_AUTHORIZED",
+  "all": {
+    "external": {
+      "all_four_same_phase_occurrences": 20,
+      "all_four_same_phase_pairs": 13,
+      "cross_phase_occurrences": 210,
+      "cross_phase_pairs": 82,
+      "issue_phase_counts": {
+        "2": 216,
+        "3": 14
+      },
+      "newest_settlement_age": {
+        "histogram": {
+          "1": 76,
+          "2": 34,
+          "3": 80,
+          "4": 25,
+          "5": 7,
+          "7": 4,
+          "8": 1,
+          "9": 1,
+          "12": 1,
+          "13": 1
+        },
+        "median": "3",
+        "range": [
+          1,
+          13
+        ]
+      },
+      "oldest_settlement_age": {
+        "histogram": {
+          "7": 9,
+          "8": 3,
+          "9": 28,
+          "10": 13,
+          "11": 40,
+          "12": 16,
+          "13": 33,
+          "14": 12,
+          "15": 25,
+          "16": 10,
+          "17": 11,
+          "18": 5,
+          "19": 10,
+          "20": 8,
+          "21": 4,
+          "22": 1,
+          "23": 2
+        },
+        "median": "13",
+        "range": [
+          7,
+          23
+        ]
+      },
+      "same_phase_settlement_count_histogram": [
+        8,
+        69,
+        94,
+        39,
+        20
+      ],
+      "supported_occurrences": 230,
+      "supported_pairs": 82
+    },
+    "personal": {
+      "all_four_same_phase_occurrences": 16,
+      "all_four_same_phase_pairs": 11,
+      "cross_phase_occurrences": 95,
+      "cross_phase_pairs": 50,
+      "issue_phase_counts": {
+        "2": 106,
+        "3": 5
+      },
+      "newest_settlement_age": {
+        "histogram": {
+          "1": 41,
+          "2": 4,
+          "3": 54,
+          "4": 1,
+          "5": 6,
+          "7": 4,
+          "9": 1
+        },
+        "median": "3",
+        "range": [
+          1,
+          9
+        ]
+      },
+      "oldest_settlement_age": {
+        "histogram": {
+          "7": 2,
+          "9": 15,
+          "11": 27,
+          "12": 1,
+          "13": 20,
+          "15": 17,
+          "16": 2,
+          "17": 6,
+          "18": 1,
+          "19": 9,
+          "20": 5,
+          "21": 3,
+          "22": 1,
+          "23": 2
+        },
+        "median": "13",
+        "range": [
+          7,
+          23
+        ]
+      },
+      "same_phase_settlement_count_histogram": [
+        5,
+        38,
+        29,
+        23,
+        16
+      ],
+      "supported_occurrences": 111,
+      "supported_pairs": 50
+    }
+  },
+  "cells": [
+    {
+      "block": "primary",
+      "external": {
+        "all_four_same_phase_occurrences": 1,
+        "all_four_same_phase_pairs": 1,
+        "cross_phase_occurrences": 18,
+        "cross_phase_pairs": 7,
+        "issue_phase_counts": {
+          "2": 18,
+          "3": 1
+        },
+        "newest_settlement_age": {
+          "histogram": {
+            "1": 6,
+            "2": 2,
+            "3": 8,
+            "4": 3
+          },
+          "median": "3",
+          "range": [
+            1,
+            4
+          ]
+        },
+        "oldest_settlement_age": {
+          "histogram": {
+            "7": 1,
+            "8": 1,
+            "11": 2,
+            "12": 2,
+            "13": 5,
+            "14": 1,
+            "15": 2,
+            "16": 1,
+            "17": 1,
+            "18": 1,
+            "19": 1,
+            "21": 1
+          },
+          "median": "13",
+          "range": [
+            7,
+            21
+          ]
+        },
+        "same_phase_settlement_count_histogram": [
+          0,
+          10,
+          6,
+          2,
+          1
+        ],
+        "supported_occurrences": 19,
+        "supported_pairs": 7
+      },
+      "personal": {
+        "all_four_same_phase_occurrences": 1,
+        "all_four_same_phase_pairs": 1,
+        "cross_phase_occurrences": 6,
+        "cross_phase_pairs": 3,
+        "issue_phase_counts": {
+          "2": 7
+        },
+        "newest_settlement_age": {
+          "histogram": {
+            "1": 2,
+            "3": 5
+          },
+          "median": "3",
+          "range": [
+            1,
+            3
+          ]
+        },
+        "oldest_settlement_age": {
+          "histogram": {
+            "11": 1,
+            "13": 3,
+            "15": 1,
+            "19": 1,
+            "21": 1
+          },
+          "median": "13",
+          "range": [
+            11,
+            21
+          ]
+        },
+        "same_phase_settlement_count_histogram": [
+          0,
+          2,
+          2,
+          2,
+          1
+        ],
+        "supported_occurrences": 7,
+        "supported_pairs": 3
+      },
+      "profile": "stable-low"
+    },
+    {
+      "block": "primary",
+      "external": {
+        "all_four_same_phase_occurrences": 2,
+        "all_four_same_phase_pairs": 1,
+        "cross_phase_occurrences": 14,
+        "cross_phase_pairs": 6,
+        "issue_phase_counts": {
+          "2": 16
+        },
+        "newest_settlement_age": {
+          "histogram": {
+            "1": 5,
+            "2": 2,
+            "3": 5,
+            "4": 3,
+            "5": 1
+          },
+          "median": "3",
+          "range": [
+            1,
+            5
+          ]
+        },
+        "oldest_settlement_age": {
+          "histogram": {
+            "7": 1,
+            "9": 4,
+            "10": 1,
+            "11": 3,
+            "12": 2,
+            "13": 2,
+            "14": 1,
+            "15": 1,
+            "16": 1
+          },
+          "median": "11",
+          "range": [
+            7,
+            16
+          ]
+        },
+        "same_phase_settlement_count_histogram": [
+          0,
+          4,
+          9,
+          1,
+          2
+        ],
+        "supported_occurrences": 16,
+        "supported_pairs": 6
+      },
+      "personal": {
+        "all_four_same_phase_occurrences": 2,
+        "all_four_same_phase_pairs": 1,
+        "cross_phase_occurrences": 4,
+        "cross_phase_pairs": 3,
+        "issue_phase_counts": {
+          "2": 6
+        },
+        "newest_settlement_age": {
+          "histogram": {
+            "1": 3,
+            "3": 2,
+            "5": 1
+          },
+          "median": "2",
+          "range": [
+            1,
+            5
+          ]
+        },
+        "oldest_settlement_age": {
+          "histogram": {
+            "7": 1,
+            "9": 3,
+            "11": 1,
+            "13": 1
+          },
+          "median": "9",
+          "range": [
+            7,
+            13
+          ]
+        },
+        "same_phase_settlement_count_histogram": [
+          0,
+          2,
+          1,
+          1,
+          2
+        ],
+        "supported_occurrences": 6,
+        "supported_pairs": 3
+      },
+      "profile": "balanced-lag2-neutral"
+    },
+    {
+      "block": "primary",
+      "external": {
+        "all_four_same_phase_occurrences": 2,
+        "all_four_same_phase_pairs": 1,
+        "cross_phase_occurrences": 29,
+        "cross_phase_pairs": 9,
+        "issue_phase_counts": {
+          "2": 29,
+          "3": 2
+        },
+        "newest_settlement_age": {
+          "histogram": {
+            "1": 9,
+            "2": 4,
+            "3": 12,
+            "4": 3,
+            "5": 2,
+            "9": 1
+          },
+          "median": "3",
+          "range": [
+            1,
+            9
+          ]
+        },
+        "oldest_settlement_age": {
+          "histogram": {
+            "7": 2,
+            "9": 4,
+            "10": 1,
+            "11": 4,
+            "12": 1,
+            "13": 5,
+            "14": 1,
+            "15": 5,
+            "16": 3,
+            "17": 1,
+            "19": 2,
+            "20": 1,
+            "21": 1
+          },
+          "median": "13",
+          "range": [
+            7,
+            21
+          ]
+        },
+        "same_phase_settlement_count_histogram": [
+          1,
+          9,
+          11,
+          8,
+          2
+        ],
+        "supported_occurrences": 31,
+        "supported_pairs": 9
+      },
+      "personal": {
+        "all_four_same_phase_occurrences": 2,
+        "all_four_same_phase_pairs": 1,
+        "cross_phase_occurrences": 17,
+        "cross_phase_pairs": 8,
+        "issue_phase_counts": {
+          "2": 18,
+          "3": 1
+        },
+        "newest_settlement_age": {
+          "histogram": {
+            "1": 6,
+            "2": 1,
+            "3": 9,
+            "5": 2,
+            "9": 1
+          },
+          "median": "3",
+          "range": [
+            1,
+            9
+          ]
+        },
+        "oldest_settlement_age": {
+          "histogram": {
+            "7": 1,
+            "9": 3,
+            "11": 3,
+            "13": 4,
+            "15": 3,
+            "16": 1,
+            "19": 2,
+            "20": 1,
+            "21": 1
+          },
+          "median": "13",
+          "range": [
+            7,
+            21
+          ]
+        },
+        "same_phase_settlement_count_histogram": [
+          1,
+          8,
+          6,
+          2,
+          2
+        ],
+        "supported_occurrences": 19,
+        "supported_pairs": 8
+      },
+      "profile": "stable-high"
+    },
+    {
+      "block": "primary",
+      "external": {
+        "all_four_same_phase_occurrences": 2,
+        "all_four_same_phase_pairs": 1,
+        "cross_phase_occurrences": 28,
+        "cross_phase_pairs": 9,
+        "issue_phase_counts": {
+          "2": 28,
+          "3": 2
+        },
+        "newest_settlement_age": {
+          "histogram": {
+            "1": 10,
+            "2": 7,
+            "3": 9,
+            "4": 2,
+            "5": 2
+          },
+          "median": "2",
+          "range": [
+            1,
+            5
+          ]
+        },
+        "oldest_settlement_age": {
+          "histogram": {
+            "9": 4,
+            "10": 4,
+            "11": 8,
+            "12": 2,
+            "13": 2,
+            "15": 4,
+            "16": 3,
+            "18": 1,
+            "19": 1,
+            "20": 1
+          },
+          "median": "11",
+          "range": [
+            9,
+            20
+          ]
+        },
+        "same_phase_settlement_count_histogram": [
+          1,
+          10,
+          12,
+          5,
+          2
+        ],
+        "supported_occurrences": 30,
+        "supported_pairs": 9
+      },
+      "personal": {
+        "all_four_same_phase_occurrences": 0,
+        "all_four_same_phase_pairs": 0,
+        "cross_phase_occurrences": 14,
+        "cross_phase_pairs": 7,
+        "issue_phase_counts": {
+          "2": 12,
+          "3": 2
+        },
+        "newest_settlement_age": {
+          "histogram": {
+            "1": 4,
+            "2": 1,
+            "3": 7,
+            "5": 2
+          },
+          "median": "3",
+          "range": [
+            1,
+            5
+          ]
+        },
+        "oldest_settlement_age": {
+          "histogram": {
+            "11": 6,
+            "13": 2,
+            "15": 2,
+            "16": 1,
+            "18": 1,
+            "19": 1,
+            "20": 1
+          },
+          "median": "13",
+          "range": [
+            11,
+            20
+          ]
+        },
+        "same_phase_settlement_count_histogram": [
+          1,
+          8,
+          4,
+          1,
+          0
+        ],
+        "supported_occurrences": 14,
+        "supported_pairs": 7
+      },
+      "profile": "switch-low-high"
+    },
+    {
+      "block": "primary",
+      "external": {
+        "all_four_same_phase_occurrences": 0,
+        "all_four_same_phase_pairs": 0,
+        "cross_phase_occurrences": 19,
+        "cross_phase_pairs": 9,
+        "issue_phase_counts": {
+          "2": 19
+        },
+        "newest_settlement_age": {
+          "histogram": {
+            "1": 3,
+            "2": 1,
+            "3": 9,
+            "4": 4,
+            "5": 1,
+            "7": 1
+          },
+          "median": "3",
+          "range": [
+            1,
+            7
+          ]
+        },
+        "oldest_settlement_age": {
+          "histogram": {
+            "9": 2,
+            "10": 1,
+            "11": 3,
+            "12": 2,
+            "13": 2,
+            "14": 1,
+            "15": 3,
+            "16": 1,
+            "17": 3,
+            "19": 1
+          },
+          "median": "13",
+          "range": [
+            9,
+            19
+          ]
+        },
+        "same_phase_settlement_count_histogram": [
+          0,
+          11,
+          6,
+          2,
+          0
+        ],
+        "supported_occurrences": 19,
+        "supported_pairs": 9
+      },
+      "personal": {
+        "all_four_same_phase_occurrences": 0,
+        "all_four_same_phase_pairs": 0,
+        "cross_phase_occurrences": 7,
+        "cross_phase_pairs": 5,
+        "issue_phase_counts": {
+          "2": 7
+        },
+        "newest_settlement_age": {
+          "histogram": {
+            "1": 1,
+            "3": 4,
+            "5": 1,
+            "7": 1
+          },
+          "median": "3",
+          "range": [
+            1,
+            7
+          ]
+        },
+        "oldest_settlement_age": {
+          "histogram": {
+            "9": 1,
+            "11": 1,
+            "15": 2,
+            "17": 2,
+            "19": 1
+          },
+          "median": "15",
+          "range": [
+            9,
+            19
+          ]
+        },
+        "same_phase_settlement_count_histogram": [
+          0,
+          3,
+          2,
+          2,
+          0
+        ],
+        "supported_occurrences": 7,
+        "supported_pairs": 5
+      },
+      "profile": "switch-high-low"
+    },
+    {
+      "block": "technical-repeat",
+      "external": {
+        "all_four_same_phase_occurrences": 2,
+        "all_four_same_phase_pairs": 2,
+        "cross_phase_occurrences": 15,
+        "cross_phase_pairs": 7,
+        "issue_phase_counts": {
+          "2": 17
+        },
+        "newest_settlement_age": {
+          "histogram": {
+            "1": 6,
+            "2": 3,
+            "3": 7,
+            "4": 1
+          },
+          "median": "2",
+          "range": [
+            1,
+            4
+          ]
+        },
+        "oldest_settlement_age": {
+          "histogram": {
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "11": 1,
+            "12": 1,
+            "13": 4,
+            "14": 2,
+            "15": 2,
+            "17": 2,
+            "19": 2
+          },
+          "median": "13",
+          "range": [
+            7,
+            19
+          ]
+        },
+        "same_phase_settlement_count_histogram": [
+          0,
+          3,
+          9,
+          3,
+          2
+        ],
+        "supported_occurrences": 17,
+        "supported_pairs": 7
+      },
+      "personal": {
+        "all_four_same_phase_occurrences": 2,
+        "all_four_same_phase_pairs": 2,
+        "cross_phase_occurrences": 7,
+        "cross_phase_pairs": 4,
+        "issue_phase_counts": {
+          "2": 9
+        },
+        "newest_settlement_age": {
+          "histogram": {
+            "1": 3,
+            "3": 6
+          },
+          "median": "3",
+          "range": [
+            1,
+            3
+          ]
+        },
+        "oldest_settlement_age": {
+          "histogram": {
+            "9": 1,
+            "13": 2,
+            "15": 2,
+            "17": 2,
+            "19": 2
+          },
+          "median": "15",
+          "range": [
+            9,
+            19
+          ]
+        },
+        "same_phase_settlement_count_histogram": [
+          0,
+          1,
+          3,
+          3,
+          2
+        ],
+        "supported_occurrences": 9,
+        "supported_pairs": 4
+      },
+      "profile": "stable-low"
+    },
+    {
+      "block": "technical-repeat",
+      "external": {
+        "all_four_same_phase_occurrences": 3,
+        "all_four_same_phase_pairs": 2,
+        "cross_phase_occurrences": 23,
+        "cross_phase_pairs": 8,
+        "issue_phase_counts": {
+          "2": 24,
+          "3": 2
+        },
+        "newest_settlement_age": {
+          "histogram": {
+            "1": 11,
+            "2": 4,
+            "3": 7,
+            "4": 3,
+            "8": 1
+          },
+          "median": "2",
+          "range": [
+            1,
+            8
+          ]
+        },
+        "oldest_settlement_age": {
+          "histogram": {
+            "9": 4,
+            "10": 2,
+            "11": 3,
+            "12": 1,
+            "13": 4,
+            "14": 1,
+            "15": 2,
+            "16": 1,
+            "17": 2,
+            "18": 2,
+            "19": 1,
+            "20": 3
+          },
+          "median": "13",
+          "range": [
+            9,
+            20
+          ]
+        },
+        "same_phase_settlement_count_histogram": [
+          0,
+          7,
+          12,
+          4,
+          3
+        ],
+        "supported_occurrences": 26,
+        "supported_pairs": 8
+      },
+      "personal": {
+        "all_four_same_phase_occurrences": 1,
+        "all_four_same_phase_pairs": 1,
+        "cross_phase_occurrences": 11,
+        "cross_phase_pairs": 5,
+        "issue_phase_counts": {
+          "2": 11,
+          "3": 1
+        },
+        "newest_settlement_age": {
+          "histogram": {
+            "1": 7,
+            "3": 4,
+            "4": 1
+          },
+          "median": "1",
+          "range": [
+            1,
+            4
+          ]
+        },
+        "oldest_settlement_age": {
+          "histogram": {
+            "9": 2,
+            "11": 3,
+            "12": 1,
+            "13": 3,
+            "15": 1,
+            "20": 2
+          },
+          "median": "25/2",
+          "range": [
+            9,
+            20
+          ]
+        },
+        "same_phase_settlement_count_histogram": [
+          0,
+          4,
+          3,
+          4,
+          1
+        ],
+        "supported_occurrences": 12,
+        "supported_pairs": 5
+      },
+      "profile": "balanced-lag2-neutral"
+    },
+    {
+      "block": "technical-repeat",
+      "external": {
+        "all_four_same_phase_occurrences": 2,
+        "all_four_same_phase_pairs": 1,
+        "cross_phase_occurrences": 17,
+        "cross_phase_pairs": 8,
+        "issue_phase_counts": {
+          "2": 16,
+          "3": 3
+        },
+        "newest_settlement_age": {
+          "histogram": {
+            "1": 8,
+            "2": 2,
+            "3": 4,
+            "4": 2,
+            "7": 1,
+            "12": 1,
+            "13": 1
+          },
+          "median": "2",
+          "range": [
+            1,
+            13
+          ]
+        },
+        "oldest_settlement_age": {
+          "histogram": {
+            "7": 1,
+            "9": 3,
+            "10": 2,
+            "11": 3,
+            "12": 1,
+            "13": 2,
+            "14": 1,
+            "15": 1,
+            "17": 1,
+            "19": 1,
+            "20": 1,
+            "21": 1,
+            "23": 1
+          },
+          "median": "12",
+          "range": [
+            7,
+            23
+          ]
+        },
+        "same_phase_settlement_count_histogram": [
+          4,
+          4,
+          5,
+          4,
+          2
+        ],
+        "supported_occurrences": 19,
+        "supported_pairs": 8
+      },
+      "personal": {
+        "all_four_same_phase_occurrences": 2,
+        "all_four_same_phase_pairs": 1,
+        "cross_phase_occurrences": 7,
+        "cross_phase_pairs": 5,
+        "issue_phase_counts": {
+          "2": 9
+        },
+        "newest_settlement_age": {
+          "histogram": {
+            "1": 5,
+            "3": 3,
+            "7": 1
+          },
+          "median": "1",
+          "range": [
+            1,
+            7
+          ]
+        },
+        "oldest_settlement_age": {
+          "histogram": {
+            "9": 1,
+            "11": 3,
+            "13": 1,
+            "15": 1,
+            "17": 1,
+            "19": 1,
+            "23": 1
+          },
+          "median": "13",
+          "range": [
+            9,
+            23
+          ]
+        },
+        "same_phase_settlement_count_histogram": [
+          1,
+          2,
+          2,
+          2,
+          2
+        ],
+        "supported_occurrences": 9,
+        "supported_pairs": 5
+      },
+      "profile": "stable-high"
+    },
+    {
+      "block": "technical-repeat",
+      "external": {
+        "all_four_same_phase_occurrences": 4,
+        "all_four_same_phase_pairs": 2,
+        "cross_phase_occurrences": 29,
+        "cross_phase_pairs": 12,
+        "issue_phase_counts": {
+          "2": 29,
+          "3": 4
+        },
+        "newest_settlement_age": {
+          "histogram": {
+            "1": 12,
+            "2": 8,
+            "3": 9,
+            "4": 1,
+            "5": 1,
+            "7": 2
+          },
+          "median": "2",
+          "range": [
+            1,
+            7
+          ]
+        },
+        "oldest_settlement_age": {
+          "histogram": {
+            "7": 2,
+            "8": 1,
+            "9": 3,
+            "10": 1,
+            "11": 9,
+            "12": 1,
+            "13": 4,
+            "14": 4,
+            "15": 1,
+            "18": 1,
+            "19": 1,
+            "20": 2,
+            "21": 1,
+            "22": 1,
+            "23": 1
+          },
+          "median": "12",
+          "range": [
+            7,
+            23
+          ]
+        },
+        "same_phase_settlement_count_histogram": [
+          2,
+          7,
+          16,
+          4,
+          4
+        ],
+        "supported_occurrences": 33,
+        "supported_pairs": 12
+      },
+      "personal": {
+        "all_four_same_phase_occurrences": 4,
+        "all_four_same_phase_pairs": 2,
+        "cross_phase_occurrences": 13,
+        "cross_phase_pairs": 6,
+        "issue_phase_counts": {
+          "2": 16,
+          "3": 1
+        },
+        "newest_settlement_age": {
+          "histogram": {
+            "1": 6,
+            "2": 2,
+            "3": 7,
+            "7": 2
+          },
+          "median": "3",
+          "range": [
+            1,
+            7
+          ]
+        },
+        "oldest_settlement_age": {
+          "histogram": {
+            "9": 2,
+            "11": 8,
+            "13": 1,
+            "15": 1,
+            "19": 1,
+            "20": 1,
+            "21": 1,
+            "22": 1,
+            "23": 1
+          },
+          "median": "11",
+          "range": [
+            9,
+            23
+          ]
+        },
+        "same_phase_settlement_count_histogram": [
+          2,
+          4,
+          3,
+          4,
+          4
+        ],
+        "supported_occurrences": 17,
+        "supported_pairs": 6
+      },
+      "profile": "switch-low-high"
+    },
+    {
+      "block": "technical-repeat",
+      "external": {
+        "all_four_same_phase_occurrences": 2,
+        "all_four_same_phase_pairs": 2,
+        "cross_phase_occurrences": 18,
+        "cross_phase_pairs": 7,
+        "issue_phase_counts": {
+          "2": 20
+        },
+        "newest_settlement_age": {
+          "histogram": {
+            "1": 6,
+            "2": 1,
+            "3": 10,
+            "4": 3
+          },
+          "median": "3",
+          "range": [
+            1,
+            4
+          ]
+        },
+        "oldest_settlement_age": {
+          "histogram": {
+            "7": 1,
+            "9": 3,
+            "10": 1,
+            "11": 4,
+            "12": 3,
+            "13": 3,
+            "15": 4,
+            "17": 1
+          },
+          "median": "12",
+          "range": [
+            7,
+            17
+          ]
+        },
+        "same_phase_settlement_count_histogram": [
+          0,
+          4,
+          8,
+          6,
+          2
+        ],
+        "supported_occurrences": 20,
+        "supported_pairs": 7
+      },
+      "personal": {
+        "all_four_same_phase_occurrences": 2,
+        "all_four_same_phase_pairs": 2,
+        "cross_phase_occurrences": 9,
+        "cross_phase_pairs": 4,
+        "issue_phase_counts": {
+          "2": 11
+        },
+        "newest_settlement_age": {
+          "histogram": {
+            "1": 4,
+            "3": 7
+          },
+          "median": "3",
+          "range": [
+            1,
+            3
+          ]
+        },
+        "oldest_settlement_age": {
+          "histogram": {
+            "9": 2,
+            "11": 1,
+            "13": 3,
+            "15": 4,
+            "17": 1
+          },
+          "median": "13",
+          "range": [
+            9,
+            17
+          ]
+        },
+        "same_phase_settlement_count_histogram": [
+          0,
+          4,
+          3,
+          2,
+          2
+        ],
+        "supported_occurrences": 11,
+        "supported_pairs": 4
+      },
+      "profile": "switch-high-low"
+    }
+  ],
+  "scientific_verdict": "NOT_ISSUED",
+  "scope": "POSTHOC_ANALYST_PHASE_AGE_FROZEN_DEV_35_NO_NEW_SCORE_NO_ENGINE_ORACLE",
+  "source_sha256": "6f469d8749366c8f9fe93306a7e200fa38f5346248266b74af85c9550310fe34",
+  "switch_profiles": {
+    "external": {
+      "all_four_same_phase_occurrences": 8,
+      "all_four_same_phase_pairs": 5,
+      "cross_phase_occurrences": 94,
+      "cross_phase_pairs": 37,
+      "issue_phase_counts": {
+        "2": 96,
+        "3": 6
+      },
+      "newest_settlement_age": {
+        "histogram": {
+          "1": 31,
+          "2": 17,
+          "3": 37,
+          "4": 10,
+          "5": 4,
+          "7": 3
+        },
+        "median": "3",
+        "range": [
+          1,
+          7
+        ]
+      },
+      "oldest_settlement_age": {
+        "histogram": {
+          "7": 3,
+          "8": 1,
+          "9": 12,
+          "10": 7,
+          "11": 24,
+          "12": 8,
+          "13": 11,
+          "14": 5,
+          "15": 12,
+          "16": 4,
+          "17": 4,
+          "18": 2,
+          "19": 3,
+          "20": 3,
+          "21": 1,
+          "22": 1,
+          "23": 1
+        },
+        "median": "12",
+        "range": [
+          7,
+          23
+        ]
+      },
+      "same_phase_settlement_count_histogram": [
+        3,
+        32,
+        42,
+        17,
+        8
+      ],
+      "supported_occurrences": 102,
+      "supported_pairs": 37
+    },
+    "personal": {
+      "all_four_same_phase_occurrences": 6,
+      "all_four_same_phase_pairs": 4,
+      "cross_phase_occurrences": 43,
+      "cross_phase_pairs": 22,
+      "issue_phase_counts": {
+        "2": 46,
+        "3": 3
+      },
+      "newest_settlement_age": {
+        "histogram": {
+          "1": 15,
+          "2": 3,
+          "3": 25,
+          "5": 3,
+          "7": 3
+        },
+        "median": "3",
+        "range": [
+          1,
+          7
+        ]
+      },
+      "oldest_settlement_age": {
+        "histogram": {
+          "9": 5,
+          "11": 16,
+          "13": 6,
+          "15": 9,
+          "16": 1,
+          "17": 3,
+          "18": 1,
+          "19": 3,
+          "20": 2,
+          "21": 1,
+          "22": 1,
+          "23": 1
+        },
+        "median": "13",
+        "range": [
+          9,
+          23
+        ]
+      },
+      "same_phase_settlement_count_histogram": [
+        3,
+        19,
+        12,
+        9,
+        6
+      ],
+      "supported_occurrences": 49,
+      "supported_pairs": 22
+    }
+  }
+}
