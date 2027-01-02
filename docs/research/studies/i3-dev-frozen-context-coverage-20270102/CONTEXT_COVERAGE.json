@@ -1,0 +1,498 @@
+{
+  "activation": "NOT_AUTHORIZED",
+  "all": {
+    "assigned_pairs": 160,
+    "external_support4": 230,
+    "external_support4_pairs": 82,
+    "personal_support4": 111,
+    "personal_support4_pairs": 50
+  },
+  "alternative_margins": [
+    {
+      "alternative": "persistent-alternative",
+      "assigned_pairs": 80,
+      "external_support4": 142,
+      "external_support4_pairs": 54,
+      "personal_support4": 50,
+      "personal_support4_pairs": 28
+    },
+    {
+      "alternative": "intermittent-alternative",
+      "assigned_pairs": 80,
+      "external_support4": 88,
+      "external_support4_pairs": 28,
+      "personal_support4": 61,
+      "personal_support4_pairs": 22
+    }
+  ],
+  "causal_effect_established": false,
+  "context_count": 40,
+  "contexts": [
+    {
+      "alternative": "persistent-alternative",
+      "assigned_pairs": 4,
+      "block": "primary",
+      "external_support4": 7,
+      "external_support4_pairs": 3,
+      "personal_support4": 1,
+      "personal_support4_pairs": 1,
+      "profile": "stable-low",
+      "root": "compact3x2"
+    },
+    {
+      "alternative": "intermittent-alternative",
+      "assigned_pairs": 4,
+      "block": "primary",
+      "external_support4": 9,
+      "external_support4_pairs": 2,
+      "personal_support4": 4,
+      "personal_support4_pairs": 1,
+      "profile": "stable-low",
+      "root": "compact3x2"
+    },
+    {
+      "alternative": "persistent-alternative",
+      "assigned_pairs": 4,
+      "block": "primary",
+      "external_support4": 1,
+      "external_support4_pairs": 1,
+      "personal_support4": 0,
+      "personal_support4_pairs": 0,
+      "profile": "stable-low",
+      "root": "compact4x2"
+    },
+    {
+      "alternative": "intermittent-alternative",
+      "assigned_pairs": 4,
+      "block": "primary",
+      "external_support4": 2,
+      "external_support4_pairs": 1,
+      "personal_support4": 2,
+      "personal_support4_pairs": 1,
+      "profile": "stable-low",
+      "root": "compact4x2"
+    },
+    {
+      "alternative": "persistent-alternative",
+      "assigned_pairs": 4,
+      "block": "primary",
+      "external_support4": 4,
+      "external_support4_pairs": 2,
+      "personal_support4": 0,
+      "personal_support4_pairs": 0,
+      "profile": "balanced-lag2-neutral",
+      "root": "compact3x2"
+    },
+    {
+      "alternative": "intermittent-alternative",
+      "assigned_pairs": 4,
+      "block": "primary",
+      "external_support4": 4,
+      "external_support4_pairs": 1,
+      "personal_support4": 4,
+      "personal_support4_pairs": 1,
+      "profile": "balanced-lag2-neutral",
+      "root": "compact3x2"
+    },
+    {
+      "alternative": "persistent-alternative",
+      "assigned_pairs": 4,
+      "block": "primary",
+      "external_support4": 8,
+      "external_support4_pairs": 3,
+      "personal_support4": 2,
+      "personal_support4_pairs": 2,
+      "profile": "balanced-lag2-neutral",
+      "root": "compact4x2"
+    },
+    {
+      "alternative": "intermittent-alternative",
+      "assigned_pairs": 4,
+      "block": "primary",
+      "external_support4": 0,
+      "external_support4_pairs": 0,
+      "personal_support4": 0,
+      "personal_support4_pairs": 0,
+      "profile": "balanced-lag2-neutral",
+      "root": "compact4x2"
+    },
+    {
+      "alternative": "persistent-alternative",
+      "assigned_pairs": 4,
+      "block": "primary",
+      "external_support4": 12,
+      "external_support4_pairs": 4,
+      "personal_support4": 7,
+      "personal_support4_pairs": 3,
+      "profile": "stable-high",
+      "root": "compact3x2"
+    },
+    {
+      "alternative": "intermittent-alternative",
+      "assigned_pairs": 4,
+      "block": "primary",
+      "external_support4": 4,
+      "external_support4_pairs": 1,
+      "personal_support4": 3,
+      "personal_support4_pairs": 1,
+      "profile": "stable-high",
+      "root": "compact3x2"
+    },
+    {
+      "alternative": "persistent-alternative",
+      "assigned_pairs": 4,
+      "block": "primary",
+      "external_support4": 12,
+      "external_support4_pairs": 3,
+      "personal_support4": 8,
+      "personal_support4_pairs": 3,
+      "profile": "stable-high",
+      "root": "compact4x2"
+    },
+    {
+      "alternative": "intermittent-alternative",
+      "assigned_pairs": 4,
+      "block": "primary",
+      "external_support4": 3,
+      "external_support4_pairs": 1,
+      "personal_support4": 1,
+      "personal_support4_pairs": 1,
+      "profile": "stable-high",
+      "root": "compact4x2"
+    },
+    {
+      "alternative": "persistent-alternative",
+      "assigned_pairs": 4,
+      "block": "primary",
+      "external_support4": 9,
+      "external_support4_pairs": 3,
+      "personal_support4": 3,
+      "personal_support4_pairs": 2,
+      "profile": "switch-low-high",
+      "root": "compact3x2"
+    },
+    {
+      "alternative": "intermittent-alternative",
+      "assigned_pairs": 4,
+      "block": "primary",
+      "external_support4": 4,
+      "external_support4_pairs": 1,
+      "personal_support4": 4,
+      "personal_support4_pairs": 1,
+      "profile": "switch-low-high",
+      "root": "compact3x2"
+    },
+    {
+      "alternative": "persistent-alternative",
+      "assigned_pairs": 4,
+      "block": "primary",
+      "external_support4": 15,
+      "external_support4_pairs": 4,
+      "personal_support4": 7,
+      "personal_support4_pairs": 4,
+      "profile": "switch-low-high",
+      "root": "compact4x2"
+    },
+    {
+      "alternative": "intermittent-alternative",
+      "assigned_pairs": 4,
+      "block": "primary",
+      "external_support4": 2,
+      "external_support4_pairs": 1,
+      "personal_support4": 0,
+      "personal_support4_pairs": 0,
+      "profile": "switch-low-high",
+      "root": "compact4x2"
+    },
+    {
+      "alternative": "persistent-alternative",
+      "assigned_pairs": 4,
+      "block": "primary",
+      "external_support4": 6,
+      "external_support4_pairs": 3,
+      "personal_support4": 2,
+      "personal_support4_pairs": 2,
+      "profile": "switch-high-low",
+      "root": "compact3x2"
+    },
+    {
+      "alternative": "intermittent-alternative",
+      "assigned_pairs": 4,
+      "block": "primary",
+      "external_support4": 3,
+      "external_support4_pairs": 1,
+      "personal_support4": 0,
+      "personal_support4_pairs": 0,
+      "profile": "switch-high-low",
+      "root": "compact3x2"
+    },
+    {
+      "alternative": "persistent-alternative",
+      "assigned_pairs": 4,
+      "block": "primary",
+      "external_support4": 6,
+      "external_support4_pairs": 3,
+      "personal_support4": 1,
+      "personal_support4_pairs": 1,
+      "profile": "switch-high-low",
+      "root": "compact4x2"
+    },
+    {
+      "alternative": "intermittent-alternative",
+      "assigned_pairs": 4,
+      "block": "primary",
+      "external_support4": 4,
+      "external_support4_pairs": 2,
+      "personal_support4": 4,
+      "personal_support4_pairs": 2,
+      "profile": "switch-high-low",
+      "root": "compact4x2"
+    },
+    {
+      "alternative": "persistent-alternative",
+      "assigned_pairs": 4,
+      "block": "technical-repeat",
+      "external_support4": 7,
+      "external_support4_pairs": 3,
+      "personal_support4": 3,
+      "personal_support4_pairs": 2,
+      "profile": "stable-low",
+      "root": "compact3x2"
+    },
+    {
+      "alternative": "intermittent-alternative",
+      "assigned_pairs": 4,
+      "block": "technical-repeat",
+      "external_support4": 6,
+      "external_support4_pairs": 2,
+      "personal_support4": 6,
+      "personal_support4_pairs": 2,
+      "profile": "stable-low",
+      "root": "compact3x2"
+    },
+    {
+      "alternative": "persistent-alternative",
+      "assigned_pairs": 4,
+      "block": "technical-repeat",
+      "external_support4": 4,
+      "external_support4_pairs": 2,
+      "personal_support4": 0,
+      "personal_support4_pairs": 0,
+      "profile": "stable-low",
+      "root": "compact4x2"
+    },
+    {
+      "alternative": "intermittent-alternative",
+      "assigned_pairs": 4,
+      "block": "technical-repeat",
+      "external_support4": 0,
+      "external_support4_pairs": 0,
+      "personal_support4": 0,
+      "personal_support4_pairs": 0,
+      "profile": "stable-low",
+      "root": "compact4x2"
+    },
+    {
+      "alternative": "persistent-alternative",
+      "assigned_pairs": 4,
+      "block": "technical-repeat",
+      "external_support4": 7,
+      "external_support4_pairs": 3,
+      "personal_support4": 1,
+      "personal_support4_pairs": 1,
+      "profile": "balanced-lag2-neutral",
+      "root": "compact3x2"
+    },
+    {
+      "alternative": "intermittent-alternative",
+      "assigned_pairs": 4,
+      "block": "technical-repeat",
+      "external_support4": 8,
+      "external_support4_pairs": 2,
+      "personal_support4": 3,
+      "personal_support4_pairs": 1,
+      "profile": "balanced-lag2-neutral",
+      "root": "compact3x2"
+    },
+    {
+      "alternative": "persistent-alternative",
+      "assigned_pairs": 4,
+      "block": "technical-repeat",
+      "external_support4": 8,
+      "external_support4_pairs": 2,
+      "personal_support4": 5,
+      "personal_support4_pairs": 2,
+      "profile": "balanced-lag2-neutral",
+      "root": "compact4x2"
+    },
+    {
+      "alternative": "intermittent-alternative",
+      "assigned_pairs": 4,
+      "block": "technical-repeat",
+      "external_support4": 3,
+      "external_support4_pairs": 1,
+      "personal_support4": 3,
+      "personal_support4_pairs": 1,
+      "profile": "balanced-lag2-neutral",
+      "root": "compact4x2"
+    },
+    {
+      "alternative": "persistent-alternative",
+      "assigned_pairs": 4,
+      "block": "technical-repeat",
+      "external_support4": 3,
+      "external_support4_pairs": 2,
+      "personal_support4": 0,
+      "personal_support4_pairs": 0,
+      "profile": "stable-high",
+      "root": "compact3x2"
+    },
+    {
+      "alternative": "intermittent-alternative",
+      "assigned_pairs": 4,
+      "block": "technical-repeat",
+      "external_support4": 6,
+      "external_support4_pairs": 3,
+      "personal_support4": 4,
+      "personal_support4_pairs": 2,
+      "profile": "stable-high",
+      "root": "compact3x2"
+    },
+    {
+      "alternative": "persistent-alternative",
+      "assigned_pairs": 4,
+      "block": "technical-repeat",
+      "external_support4": 9,
+      "external_support4_pairs": 2,
+      "personal_support4": 4,
+      "personal_support4_pairs": 2,
+      "profile": "stable-high",
+      "root": "compact4x2"
+    },
+    {
+      "alternative": "intermittent-alternative",
+      "assigned_pairs": 4,
+      "block": "technical-repeat",
+      "external_support4": 1,
+      "external_support4_pairs": 1,
+      "personal_support4": 1,
+      "personal_support4_pairs": 1,
+      "profile": "stable-high",
+      "root": "compact4x2"
+    },
+    {
+      "alternative": "persistent-alternative",
+      "assigned_pairs": 4,
+      "block": "technical-repeat",
+      "external_support4": 5,
+      "external_support4_pairs": 3,
+      "personal_support4": 0,
+      "personal_support4_pairs": 0,
+      "profile": "switch-low-high",
+      "root": "compact3x2"
+    },
+    {
+      "alternative": "intermittent-alternative",
+      "assigned_pairs": 4,
+      "block": "technical-repeat",
+      "external_support4": 11,
+      "external_support4_pairs": 4,
+      "personal_support4": 6,
+      "personal_support4_pairs": 3,
+      "profile": "switch-low-high",
+      "root": "compact3x2"
+    },
+    {
+      "alternative": "persistent-alternative",
+      "assigned_pairs": 4,
+      "block": "technical-repeat",
+      "external_support4": 7,
+      "external_support4_pairs": 3,
+      "personal_support4": 3,
+      "personal_support4_pairs": 1,
+      "profile": "switch-low-high",
+      "root": "compact4x2"
+    },
+    {
+      "alternative": "intermittent-alternative",
+      "assigned_pairs": 4,
+      "block": "technical-repeat",
+      "external_support4": 10,
+      "external_support4_pairs": 2,
+      "personal_support4": 8,
+      "personal_support4_pairs": 2,
+      "profile": "switch-low-high",
+      "root": "compact4x2"
+    },
+    {
+      "alternative": "persistent-alternative",
+      "assigned_pairs": 4,
+      "block": "technical-repeat",
+      "external_support4": 5,
+      "external_support4_pairs": 3,
+      "personal_support4": 0,
+      "personal_support4_pairs": 0,
+      "profile": "switch-high-low",
+      "root": "compact3x2"
+    },
+    {
+      "alternative": "intermittent-alternative",
+      "assigned_pairs": 4,
+      "block": "technical-repeat",
+      "external_support4": 4,
+      "external_support4_pairs": 1,
+      "personal_support4": 4,
+      "personal_support4_pairs": 1,
+      "profile": "switch-high-low",
+      "root": "compact3x2"
+    },
+    {
+      "alternative": "persistent-alternative",
+      "assigned_pairs": 4,
+      "block": "technical-repeat",
+      "external_support4": 7,
+      "external_support4_pairs": 2,
+      "personal_support4": 3,
+      "personal_support4_pairs": 2,
+      "profile": "switch-high-low",
+      "root": "compact4x2"
+    },
+    {
+      "alternative": "intermittent-alternative",
+      "assigned_pairs": 4,
+      "block": "technical-repeat",
+      "external_support4": 4,
+      "external_support4_pairs": 1,
+      "personal_support4": 4,
+      "personal_support4_pairs": 1,
+      "profile": "switch-high-low",
+      "root": "compact4x2"
+    }
+  ],
+  "contexts_external_but_no_personal_support": 8,
+  "contexts_no_external_support": 2,
+  "contexts_no_personal_support": 10,
+  "future_coverage_established": false,
+  "new_filter": false,
+  "root_margins": [
+    {
+      "assigned_pairs": 80,
+      "external_support4": 124,
+      "external_support4_pairs": 47,
+      "personal_support4": 55,
+      "personal_support4_pairs": 24,
+      "root": "compact3x2"
+    },
+    {
+      "assigned_pairs": 80,
+      "external_support4": 106,
+      "external_support4_pairs": 35,
+      "personal_support4": 56,
+      "personal_support4_pairs": 26,
+      "root": "compact4x2"
+    }
+  ],
+  "scientific_verdict": "NOT_ISSUED",
+  "scope": "POSTHOC_DESCRIPTIVE_CONTEXT_COVERAGE_FROZEN_DEV_35_ONLY",
+  "source_sha256": "6f469d8749366c8f9fe93306a7e200fa38f5346248266b74af85c9550310fe34"
+}
