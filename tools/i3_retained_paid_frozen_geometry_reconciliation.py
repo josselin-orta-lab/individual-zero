@@ -27,7 +27,15 @@ def summarize(rows,ref):
     need(count(lambda sel,cl,pos,stor:stor=='STAMP_STORED')==ref['arrival_paid_availability'],'arrival paid count')
     need(sum(r['nominal_target']['storage']=='STAMP_STORED' for r in rows)==ref['nominal_paid'],'nominal paid count')
     need(sum(r['nominal_target']['distance']==0 for r in rows)==ref['nominal_physical_origin'],'nominal origin count')
-    return {'forecasts':n,'pairs':len({r['pair'] for r in rows}),'nominal_paid':ref['nominal_paid'],'nominal_only_paid':ref['nominal_only_paid'],'arrival_tick_only_paid':ref['arrival_only_paid'],'arrival_tick_paid':ref['arrival_paid_availability'],'arrival_tick_physical_origin':ref['arrival_physical_origin'],
+    # Recompute the joint paid partition directly, rather than deriving it from the frozen summary.
+    paid = Counter((r['nominal_target']['storage']=='STAMP_STORED',
+                    r['arrival_observation_only']['storage']=='STAMP_STORED') for r in rows)
+    need(sum(paid.values())==n,'joint paid denominator')
+    need(paid[(True,False)]==ref['nominal_only_paid'],'nominal-only paid count')
+    need(paid[(False,True)]==ref['arrival_only_paid'],'arrival-only paid count')
+    need(paid[(True,True)]+paid[(True,False)]==ref['nominal_paid'],'joint nominal margin')
+    need(paid[(True,True)]+paid[(False,True)]==ref['arrival_paid_availability'],'joint arrival margin')
+    return {'forecasts':n,'pairs':len({r['pair'] for r in rows}),'nominal_paid':ref['nominal_paid'],'nominal_only_paid':paid[(True,False)],'arrival_tick_only_paid':paid[(False,True)],'arrival_tick_paid':ref['arrival_paid_availability'],'arrival_tick_physical_origin':ref['arrival_physical_origin'],
       'origin_option_selected':ref['selected_origin'],'first_action_closer':ref['first_action_closer'],
       'origin_option_selected_at_origin_at_planned_tick':count(lambda sel,cl,pos,stor:sel and pos=='ORIGIN'),
       'other_option_at_origin_at_planned_tick':count(lambda sel,cl,pos,stor:not sel and pos=='ORIGIN'),
